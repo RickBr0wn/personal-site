@@ -1,10 +1,11 @@
 import { toonGradientMap as gradientMap } from '@/lib/world/toonGradient'
+import { WORLD } from '@/lib/world/palette'
 
 function rand(seed: number) {
   return (((Math.sin(seed * 127.1 + 311.7) * 43758.5453) % 1) + 1) % 1
 }
 
-const HILL_COLORS = ['#6a9a5a', '#5e8a4e', '#72a462', '#5a7e4a']
+const HILL_COLORS = [WORLD.silhouette, WORLD.scenery]
 
 const HILL_COUNT = 14
 

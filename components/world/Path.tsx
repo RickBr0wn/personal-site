@@ -1,27 +1,31 @@
 import { WORLD_NODES } from './worldConfig'
-import { toonGradientMap as gradientMap } from '@/lib/world/toonGradient'
+import { VOLT_GLOW } from '@/lib/world/palette'
 
-const PATH_WIDTH = 1.4
-const PATH_THICKNESS = 0.02
-const PATH_COLOR = '#b8996c'
+const LINE_WIDTH = 0.035
+const LINE_GAP = 0.7
+const START_OFFSET = 1.5 // keep the spawn area clear
 
+// Each path is two thin glowing rails, like a runway leading to a level.
 export default function Path() {
   return (
     <>
       {WORLD_NODES.map(node => {
         const [x, , z] = node.position
-        const length = Math.sqrt(x * x + z * z)
+        const fullLength = Math.sqrt(x * x + z * z)
+        const length = fullLength - START_OFFSET - 2
         const angle = Math.atan2(x, z)
+        const mid = START_OFFSET + length / 2
+        const ux = x / fullLength
+        const uz = z / fullLength
         return (
-          <mesh
-            key={node.id}
-            position={[x / 2, 0.015, z / 2]}
-            rotation={[0, angle, 0]}
-            receiveShadow
-          >
-            <boxGeometry args={[PATH_WIDTH, PATH_THICKNESS, length]} />
-            <meshToonMaterial color={PATH_COLOR} gradientMap={gradientMap} />
-          </mesh>
+          <group key={node.id} position={[ux * mid, 0.02, uz * mid]} rotation={[0, angle, 0]}>
+            {[-LINE_GAP / 2, LINE_GAP / 2].map(offset => (
+              <mesh key={offset} position={[offset, 0, 0]}>
+                <boxGeometry args={[LINE_WIDTH, 0.01, length]} />
+                <meshBasicMaterial color={VOLT_GLOW} toneMapped={false} transparent opacity={0.22} />
+              </mesh>
+            ))}
+          </group>
         )
       })}
     </>

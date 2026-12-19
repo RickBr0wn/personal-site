@@ -1,7 +1,7 @@
 import { toonGradientMap as gradientMap } from '@/lib/world/toonGradient'
+import { WORLD, VOLT_GLOW } from '@/lib/world/palette'
 
-const POST_COLOR = '#8b6340'
-const RAIL_COLOR = '#a07848'
+const POST_COLOR = WORLD.sceneryAlt
 export const FENCE_HALF = 20
 
 const POST_SPACING = 2
@@ -71,7 +71,7 @@ export default function Fence() {
             castShadow
           >
             <boxGeometry args={[side.railLength, RAIL_THICKNESS, RAIL_THICKNESS]} />
-            <meshToonMaterial color={RAIL_COLOR} gradientMap={gradientMap} />
+            <meshBasicMaterial color={VOLT_GLOW} toneMapped={false} transparent opacity={0.35} />
           </mesh>,
           <mesh
             key={`rh-${si}-${ri}`}
@@ -80,7 +80,7 @@ export default function Fence() {
             castShadow
           >
             <boxGeometry args={[side.railLength, RAIL_THICKNESS, RAIL_THICKNESS]} />
-            <meshToonMaterial color={RAIL_COLOR} gradientMap={gradientMap} />
+            <meshBasicMaterial color={VOLT_GLOW} toneMapped={false} transparent opacity={0.35} />
           </mesh>,
         ]),
       ])}

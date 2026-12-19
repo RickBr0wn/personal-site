@@ -6,6 +6,7 @@ import type { ProjectNodeData } from '../worldConfig'
 import ProjectPanel from '../ProjectPanel'
 import { useProximityTrigger } from './useProximityTrigger'
 import PillLabel from './PillLabel'
+import Beacon from './Beacon'
 
 interface DioramaHeroPropProps {
   node: ProjectNodeData
@@ -38,7 +39,8 @@ export default function DioramaHeroProp({
   return (
     <group onClick={handleClick}>
       {children}
-      <PillLabel position={[0, labelHeight, 0]} text={node.label} />
+      <Beacon active={isNear} />
+      <PillLabel position={[0, labelHeight, 0]} text={node.label} active={isNear} />
       {isNear && <ProjectPanel node={node} />}
     </group>
   )

@@ -1,10 +1,12 @@
 import { toonGradientMap as gradientMap } from '@/lib/world/toonGradient'
+import { Edges } from '@react-three/drei'
+import { WORLD } from '@/lib/world/palette'
 
 function rand(seed: number) {
   return (((Math.sin(seed * 127.1 + 311.7) * 43758.5453) % 1) + 1) % 1
 }
 
-const ROCK_COLORS = ['#8a7e6e', '#7a7060', '#9a8e7e', '#6e6458']
+const ROCK_COLORS = [WORLD.scenery, WORLD.sceneryAlt]
 
 const ROCKS = Array.from({ length: 24 }, (_, i) => {
   const angle = rand(i * 17 + 1) * Math.PI * 2
@@ -35,6 +37,7 @@ export default function Rocks() {
         <mesh key={i} position={rock.position} scale={rock.scale} rotation={rock.rotation} castShadow receiveShadow>
           <dodecahedronGeometry args={[1, 0]} />
           <meshToonMaterial color={rock.color} gradientMap={gradientMap} />
+          <Edges color={WORLD.edge} threshold={15} />
         </mesh>
       ))}
     </>

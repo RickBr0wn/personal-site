@@ -25,15 +25,14 @@ export default function SpeechBubble({ characterRef, line }: SpeechBubbleProps) 
             style={{
               minWidth: '180px',
               maxWidth: '220px',
-              background: '#f5ede0',
-              border: '1px solid #d4c5b0',
-              borderRadius: '12px',
+              background: 'rgba(11, 11, 13, 0.92)',
+              border: '1px solid rgba(212, 255, 58, 0.6)',
               padding: '10px 14px',
-              boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
+              boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
               animation: 'speechFadeIn 0.25s ease',
             }}
           >
-            <p style={{ fontSize: '12px', color: '#3d2e1e', lineHeight: 1.45, margin: 0 }}>{line}</p>
+            <p style={{ fontFamily: 'var(--font-mono), ui-monospace, monospace', fontSize: '11px', color: '#f2f1ec', lineHeight: 1.5, margin: 0 }}>{line}</p>
             <div style={{
               position: 'absolute',
               bottom: '-9px',
@@ -43,7 +42,7 @@ export default function SpeechBubble({ characterRef, line }: SpeechBubbleProps) 
               height: 0,
               borderLeft: '9px solid transparent',
               borderRight: '9px solid transparent',
-              borderTop: '9px solid #d4c5b0',
+              borderTop: '9px solid rgba(212, 255, 58, 0.6)',
             }} />
             <div style={{
               position: 'absolute',
@@ -54,7 +53,7 @@ export default function SpeechBubble({ characterRef, line }: SpeechBubbleProps) 
               height: 0,
               borderLeft: '8px solid transparent',
               borderRight: '8px solid transparent',
-              borderTop: '8px solid #f5ede0',
+              borderTop: '8px solid #0b0b0d',
             }} />
           </div>
         </div>

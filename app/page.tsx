@@ -128,7 +128,7 @@ export default function Home() {
               Game
             </span>
             <span className="kin-slam block title-outline" style={{ animationDelay: '300ms' }}>
-              Programmer
+              Dev
             </span>
           </h1>
 
