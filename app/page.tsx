@@ -1,21 +1,83 @@
 'use client'
 
-import Link from 'next/link'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { useWorldMode } from '@/context/WorldModeContext'
 import ControlsHint from '@/components/world/ControlsHint'
+import KineticField from '@/components/title/KineticField'
 
 const WorldCanvas = dynamic(() => import('@/components/world/WorldCanvas'), {
   ssr: false,
   loading: () => (
-    <div className="fixed inset-0 bg-[#c8dce8] flex items-center justify-center">
-      <p className="text-stone-600 text-sm">Loading world…</p>
+    <div className="fixed inset-0 bg-ink flex items-center justify-center">
+      <p className="font-mono text-xs tracking-[0.3em] text-volt animate-pulse">LOADING WORLD</p>
     </div>
   ),
 })
 
+const STACK = ['Unity', 'C#', 'TypeScript', 'three.js', 'Swift']
+
+type MenuItem = { label: string; hint: string; action: () => void }
+
 export default function Home() {
   const { is3D, toggle, motionReduced } = useWorldMode()
+  const router = useRouter()
+  const shakeRef = useRef<HTMLDivElement>(null)
+  const fpsRef = useRef<HTMLSpanElement>(null)
+  const [selected, setSelected] = useState(0)
+  const [stackIndex, setStackIndex] = useState(0)
+
+  const items: MenuItem[] = [
+    ...(motionReduced ? [] : [{ label: 'Play', hint: 'Walk the world', action: toggle }]),
+    { label: 'Projects', hint: 'Level select', action: () => router.push('/dev') },
+    { label: 'About', hint: 'Player profile', action: () => router.push('/about') },
+    {
+      label: 'GitHub',
+      hint: 'Source code',
+      action: () => window.open('https://github.com/RickBr0wn', '_blank', 'noopener,noreferrer'),
+    },
+  ]
+
+  const shake = useCallback(() => {
+    shakeRef.current?.animate(
+      [
+        { transform: 'translate(0, 0)' },
+        { transform: 'translate(-6px, 3px)' },
+        { transform: 'translate(5px, -4px)' },
+        { transform: 'translate(-3px, -2px)' },
+        { transform: 'translate(2px, 2px)' },
+        { transform: 'translate(0, 0)' },
+      ],
+      { duration: 260, easing: 'ease-out' },
+    )
+  }, [])
+
+  useEffect(() => {
+    if (is3D || motionReduced) return
+    const id = setInterval(() => setStackIndex(i => (i + 1) % STACK.length), 1600)
+    return () => clearInterval(id)
+  }, [is3D, motionReduced])
+
+  // Arrow keys or W/S move the selector, Enter confirms, like a game menu.
+  useEffect(() => {
+    if (is3D) return
+    const onKey = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase()
+      if (key === 'arrowdown' || key === 's') {
+        e.preventDefault()
+        setSelected(i => (i + 1) % items.length)
+      } else if (key === 'arrowup' || key === 'w') {
+        e.preventDefault()
+        setSelected(i => (i - 1 + items.length) % items.length)
+      } else if (key === 'enter' && !(e.target instanceof HTMLButtonElement)) {
+        e.preventDefault()
+        items[selected]?.action()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [is3D, items, selected])
 
   if (is3D) {
     return (
@@ -24,48 +86,106 @@ export default function Home() {
         <ControlsHint />
         <button
           onClick={toggle}
-          className="fixed bottom-6 right-6 z-50 px-4 py-2 bg-white/80 border border-stone-300 text-stone-700 rounded-lg text-sm backdrop-blur-sm hover:border-stone-500 transition-colors"
+          className="fixed bottom-6 right-6 z-50 px-4 py-2 bg-ink/85 border border-bone/20 text-bone font-mono text-xs tracking-[0.2em] uppercase backdrop-blur-sm hover:border-volt hover:text-volt transition-colors"
         >
-          Classic view
+          Exit to title
         </button>
       </div>
     )
   }
 
   return (
-    <div className="min-h-[calc(100vh-10rem)] flex flex-col justify-center">
-      <div className="max-w-2xl">
-        <h1 className="text-5xl md:text-6xl font-bold text-zinc-100 leading-tight mb-6">
-          Hi, I&apos;m Rick.
-        </h1>
-        <p className="text-xl text-zinc-400 leading-relaxed mb-10">
-          I&apos;m a self-taught developer based in the South East of England.
-          I build web apps, iOS apps, and games. Not for work, just because I love it.
-        </p>
-        <div className="flex flex-wrap gap-4">
-          <Link
-            href="/dev"
-            className="px-6 py-3 bg-zinc-100 text-zinc-900 rounded-lg text-sm font-medium hover:bg-white transition-colors"
+    <div className="fixed inset-0 overflow-hidden bg-ink text-bone select-none">
+      <KineticField onBurst={motionReduced ? undefined : shake} fpsRef={fpsRef} />
+      <div className="pointer-events-none fixed inset-0 title-vignette" />
+
+      <div ref={shakeRef} className="relative h-full flex flex-col px-6 md:px-12 py-6">
+        <header className="flex items-start justify-between font-mono text-[11px] tracking-[0.25em] uppercase text-bone/60">
+          <span className="kin-in" style={{ animationDelay: '0ms' }}>
+            <span className="text-volt">RB</span> / Rick Brown
+          </span>
+          <span className="kin-in text-right" style={{ animationDelay: '80ms' }}>
+            {!motionReduced && (
+              <>
+                FPS <span ref={fpsRef} className="text-bone tabular-nums">60</span>
+                <br />
+              </>
+            )}
+            South East, UK
+          </span>
+        </header>
+
+        <main className="flex-1 flex flex-col justify-center">
+          <p
+            className="kin-in font-mono text-xs md:text-sm tracking-[0.3em] uppercase text-volt mb-4"
+            style={{ animationDelay: '120ms' }}
           >
-            Dev work
-          </Link>
-          <a
-            href="https://github.com/RickBr0wn"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-6 py-3 border border-zinc-700 text-zinc-300 rounded-lg text-sm font-medium hover:border-zinc-400 hover:text-zinc-100 transition-colors"
+            Player one: Rick Brown
+          </p>
+
+          <h1 className="font-display uppercase leading-[0.86] tracking-tight text-[clamp(3rem,16vw,13rem)]">
+            <span className="kin-slam block" style={{ animationDelay: '180ms' }}>
+              Game
+            </span>
+            <span className="kin-slam block title-outline" style={{ animationDelay: '300ms' }}>
+              Programmer
+            </span>
+          </h1>
+
+          <p
+            className="kin-in mt-6 font-mono text-sm md:text-base text-bone/70 flex items-center gap-3"
+            style={{ animationDelay: '460ms' }}
           >
-            GitHub
-          </a>
-          {!motionReduced && (
-            <button
-              onClick={toggle}
-              className="px-6 py-3 border border-zinc-700 text-zinc-300 rounded-lg text-sm font-medium hover:border-zinc-400 hover:text-zinc-100 transition-colors"
-            >
-              Enter 3D World
-            </button>
-          )}
-        </div>
+            <span>Builds in</span>
+            <span className="inline-block overflow-hidden h-[1.5em] align-bottom">
+              <span key={stackIndex} className="block text-bone stack-tick">
+                {STACK[stackIndex]}
+              </span>
+            </span>
+          </p>
+
+          <nav aria-label="Main menu" className="mt-10 md:mt-14 flex flex-col items-start gap-1">
+            {items.map((item, i) => {
+              const active = i === selected
+              return (
+                <button
+                  key={item.label}
+                  onMouseEnter={() => setSelected(i)}
+                  onFocus={() => setSelected(i)}
+                  onClick={item.action}
+                  className="kin-in group flex items-baseline gap-4 py-1 outline-none"
+                  style={{ animationDelay: `${560 + i * 70}ms` }}
+                >
+                  <span
+                    aria-hidden
+                    className={`font-mono text-volt text-sm transition-opacity ${active ? 'opacity-100' : 'opacity-0'}`}
+                  >
+                    ▶
+                  </span>
+                  <span
+                    className={`font-display uppercase text-3xl md:text-4xl tracking-wide transition-all duration-150 ${
+                      active ? 'text-volt translate-x-2' : 'text-bone/50'
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                  <span
+                    className={`hidden sm:inline font-mono text-[11px] tracking-[0.25em] uppercase transition-opacity ${
+                      active ? 'opacity-60' : 'opacity-0'
+                    }`}
+                  >
+                    {item.hint}
+                  </span>
+                </button>
+              )
+            })}
+          </nav>
+        </main>
+
+        <footer className="flex items-end justify-between font-mono text-[11px] tracking-[0.25em] uppercase text-bone/40">
+          <span className="hidden md:inline">▲▼ select · Enter confirm{!motionReduced && ' · click anywhere'}</span>
+          <span>© {new Date().getFullYear()}</span>
+        </footer>
       </div>
     </div>
   )
