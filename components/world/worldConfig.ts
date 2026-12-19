@@ -107,8 +107,8 @@ export const SPEECH_NODES: SpeechNodeData[] = [
 ]
 
 export const SPEECH_LINES = [
-  "Self-taught. Started with YouTube tutorials. Didn't stop.",
-  'I build for web, iOS, and occasionally make games.',
+  'Unity and C# for games. TypeScript and three.js when it runs in a browser.',
+  'Games first. Web and iOS apps when something needs building.',
   'Based in South East England.',
   "TypeScript is my daily driver. Swift when I'm on Apple platforms.",
   'I made a Unity game once. Then another. Then a few more.',
