@@ -1,11 +1,13 @@
 import { toonGradientMap as gradientMap } from '@/lib/world/toonGradient'
+import { Edges } from '@react-three/drei'
+import { WORLD } from '@/lib/world/palette'
 
 function rand(seed: number) {
   return (((Math.sin(seed * 127.1 + 311.7) * 43758.5453) % 1) + 1) % 1
 }
 
-const CANOPY_COLORS = ['#4a7a35', '#3d6b2a', '#527a3a', '#456e30']
-const TRUNK_COLOR = '#6b4423'
+const CANOPY_COLORS = [WORLD.scenery, WORLD.sceneryAlt]
+const TRUNK_COLOR = WORLD.silhouette
 
 const TREE_COUNT = 44
 
@@ -33,10 +35,12 @@ function Tree({ position, scale, rotY, color }: (typeof TREES)[0]) {
       <mesh position={[0, 1.25, 0]} castShadow>
         <coneGeometry args={[0.65, 1.1, 5]} />
         <meshToonMaterial color={color} gradientMap={gradientMap} />
+        <Edges color={WORLD.edge} threshold={20} />
       </mesh>
       <mesh position={[0, 1.95, 0]} castShadow>
         <coneGeometry args={[0.45, 0.95, 5]} />
         <meshToonMaterial color={color} gradientMap={gradientMap} />
+        <Edges color={WORLD.edge} threshold={20} />
       </mesh>
     </group>
   )

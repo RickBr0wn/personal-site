@@ -1,4 +1,5 @@
 import { toonGradientMap as gradientMap } from '@/lib/world/toonGradient'
+import { WORLD } from '@/lib/world/palette'
 
 interface DioramaBaseProps {
   position: [number, number, number]
@@ -9,8 +10,8 @@ interface DioramaBaseProps {
 }
 
 const PLATFORM_HEIGHT = 0.4
-const PLATFORM_COLOR = '#8a7256'
-const STEP_COLOR = '#9c8060'
+const PLATFORM_COLOR = WORLD.platform
+const STEP_COLOR = WORLD.platformStep
 const STEP_COUNT = 3
 const STEP_DEPTH = 0.5
 

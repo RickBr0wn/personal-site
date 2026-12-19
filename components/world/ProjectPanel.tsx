@@ -25,20 +25,21 @@ export default function ProjectPanel({ node }: { node: ProjectNodeData }) {
     <Html position={[0, 3.5, 0]} center zIndexRange={[10, 0]}>
       <div
         style={{
-          width: '210px',
+          width: '230px',
           pointerEvents: 'all',
-          background: '#f5ede0',
-          border: '1px solid #d4c5b0',
-          borderRadius: '12px',
+          background: 'rgba(11, 11, 13, 0.92)',
+          border: '1px solid rgba(242, 241, 236, 0.15)',
+          borderTop: '3px solid #d4ff3a',
           padding: '14px',
-          boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
+          boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
+          fontFamily: 'var(--font-mono), ui-monospace, monospace',
         }}
         onPointerDown={e => e.stopPropagation()}
       >
-        <p style={{ fontSize: '13px', fontWeight: 600, color: '#3d2e1e', marginBottom: '4px' }}>
+        <p style={{ fontFamily: 'var(--font-anton), Impact, sans-serif', fontSize: '22px', lineHeight: 1, textTransform: 'uppercase', letterSpacing: '0.02em', color: '#f2f1ec', marginBottom: '8px' }}>
           {node.label}
         </p>
-        <p style={{ fontSize: '11px', color: '#7a6552', lineHeight: 1.4, marginBottom: '10px' }}>
+        <p style={{ fontSize: '11px', color: 'rgba(242, 241, 236, 0.65)', lineHeight: 1.5, marginBottom: '12px' }}>
           {node.oneliner}
         </p>
         <div style={{ display: 'flex', gap: '6px' }}>
@@ -49,11 +50,13 @@ export default function ProjectPanel({ node }: { node: ProjectNodeData }) {
             style={{
               flex: 1,
               textAlign: 'center',
-              fontSize: '11px',
-              padding: '5px 8px',
-              background: '#5a4a3a',
-              color: '#f5ede0',
-              borderRadius: '8px',
+              fontSize: '10px',
+              letterSpacing: '0.15em',
+              textTransform: 'uppercase',
+              padding: '6px 8px',
+              background: '#d4ff3a',
+              color: '#0b0b0d',
+              fontWeight: 700,
               textDecoration: 'none',
             }}
           >
@@ -68,11 +71,12 @@ export default function ProjectPanel({ node }: { node: ProjectNodeData }) {
               style={{
                 flex: 1,
                 textAlign: 'center',
-                fontSize: '11px',
-                padding: '5px 8px',
-                border: '1px solid #d4c5b0',
-                color: '#7a6552',
-                borderRadius: '8px',
+                fontSize: '10px',
+                letterSpacing: '0.15em',
+                textTransform: 'uppercase',
+                padding: '6px 8px',
+                border: '1px solid rgba(242, 241, 236, 0.3)',
+                color: '#f2f1ec',
                 textDecoration: 'none',
               }}
             >

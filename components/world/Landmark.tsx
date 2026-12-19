@@ -1,7 +1,9 @@
 import { toonGradientMap as gradientMap } from '@/lib/world/toonGradient'
+import { Edges } from '@react-three/drei'
+import { WORLD } from '@/lib/world/palette'
 
-const TRUNK_COLOR = '#5c3a1f'
-const CANOPY_COLORS = ['#3f6b2c', '#4d7a35', '#356024', '#487232']
+const TRUNK_COLOR = WORLD.silhouette
+const CANOPY_COLORS = [WORLD.scenery, WORLD.sceneryAlt, WORLD.scenery, WORLD.sceneryAlt]
 
 const LANDMARK_POSITION: [number, number, number] = [-3.5, 0, -7]
 
@@ -29,6 +31,7 @@ export default function Landmark() {
         <mesh key={i} position={lobe.position} castShadow>
           <coneGeometry args={[lobe.radius, lobe.height, 7]} />
           <meshToonMaterial color={lobe.color} gradientMap={gradientMap} />
+          <Edges color={WORLD.volt} threshold={20} />
         </mesh>
       ))}
     </group>

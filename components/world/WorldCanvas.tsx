@@ -2,7 +2,8 @@
 
 import { useRef, useState, useCallback, useEffect, Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { Preload, KeyboardControls, useGLTF } from '@react-three/drei'
+import { Preload, KeyboardControls, Sparkles, useGLTF } from '@react-three/drei'
+import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import type { Group } from 'three'
 import Floor from './Floor'
@@ -13,12 +14,12 @@ import SpeechBubble from './SpeechBubble'
 import { WORLD_NODES, SPEECH_NODES, SPEECH_LINES } from './worldConfig'
 import Trees from './Trees'
 import Rocks from './Rocks'
-import Clouds from './Clouds'
 import Fence from './Fence'
 import Hills from './Hills'
 import Landmark from './Landmark'
 import Path from './Path'
 import { DIORAMAS } from './diorama'
+import { WORLD } from '@/lib/world/palette'
 
 useGLTF.preload('/character.glb')
 
@@ -39,6 +40,8 @@ export default function WorldCanvas() {
   const speechIndex = useRef(0)
   const speechTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
   const isBubbleActive = useRef(false)
+  // Bloom is a full-screen pass; skip it on touch devices to protect phone frame rates.
+  const [effects] = useState(() => !window.matchMedia('(pointer: coarse)').matches)
 
   const handleFloorClick = (point: THREE.Vector3) => {
     walkTarget.current = new THREE.Vector3(point.x, 0, point.z)
@@ -75,13 +78,16 @@ export default function WorldCanvas() {
         gl={{ antialias: true }}
         style={{ width: '100%', height: '100%' }}
       >
-        <color attach="background" args={['#c8dce8']} />
-        <fog attach="fog" args={['#d4e4f0', 24, 70]} />
-        <ambientLight intensity={0.4} color="#fff8f0" />
-        <hemisphereLight args={['#cfe3f0', '#4a5a3c', 0.5]} />
+        <color attach="background" args={[WORLD.sky]} />
+        <fog attach="fog" args={[WORLD.fog, 18, 52]} />
+        <ambientLight intensity={0.7} color="#c9d2e6" />
+        <hemisphereLight args={['#8b97b8', WORLD.ink, 0.6]} />
+        {/* Lime back light gives the character and dioramas a rim against the dark. */}
+        <directionalLight position={[-4, 6, -8]} intensity={1.4} color={WORLD.volt} />
         <directionalLight
           position={[3, 8, 5]}
-          intensity={1.2}
+          intensity={1.5}
+          color="#e6ebff"
           castShadow
           shadow-mapSize={[1024, 1024]}
           shadow-camera-far={60}
@@ -96,7 +102,7 @@ export default function WorldCanvas() {
         <Fence />
         <Trees />
         <Rocks />
-        <Clouds />
+        <Sparkles count={140} scale={[40, 6, 40]} position={[0, 3, 0]} size={2.5} speed={0.35} opacity={0.6} color={WORLD.volt} />
         <Landmark />
         <Suspense fallback={null}>
           <Character characterRef={characterRef} walkTarget={walkTarget} />
@@ -123,6 +129,12 @@ export default function WorldCanvas() {
         ))}
         {activeSpeechLine && (
           <SpeechBubble characterRef={characterRef} line={activeSpeechLine} />
+        )}
+        {effects && (
+          <EffectComposer>
+            <Bloom mipmapBlur intensity={0.9} luminanceThreshold={1} luminanceSmoothing={0.2} />
+            <Vignette offset={0.3} darkness={0.6} />
+          </EffectComposer>
         )}
         <Preload all />
       </Canvas>

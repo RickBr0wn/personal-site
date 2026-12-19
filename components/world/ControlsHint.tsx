@@ -36,19 +36,21 @@ export default function ControlsHint() {
         left: '50%',
         transform: 'translateX(-50%)',
         zIndex: 100,
-        background: '#f5ede0',
-        border: '1px solid #d4c5b0',
-        borderRadius: '12px',
+        background: 'rgba(11, 11, 13, 0.88)',
+        borderLeft: '3px solid #d4ff3a',
         padding: '10px 20px',
-        fontSize: '12px',
-        color: '#7a6552',
+        fontFamily: 'var(--font-mono), ui-monospace, monospace',
+        fontSize: '11px',
+        letterSpacing: '0.18em',
+        textTransform: 'uppercase',
+        color: '#f2f1ec',
         pointerEvents: 'none',
         whiteSpace: 'nowrap',
         boxShadow: '0 4px 16px rgba(0,0,0,0.14)',
         animation: 'hintIn 0.4s ease',
       }}
     >
-      WASD to move · tap or click to walk · approach nodes to explore
+      WASD to move · click to walk · reach a beacon to open a level
       <style>{`
         @keyframes hintIn {
           from { opacity: 0; transform: translateX(-50%) translateY(6px); }
