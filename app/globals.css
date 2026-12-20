@@ -159,9 +159,48 @@
   to { transform: translateX(-12%); filter: brightness(0.35); }
 }
 
+/*
+ * The volt stripe rides along the new page's leading edge, using the same travel and easing as
+ * wipe-in. It fades in the last frames so it never lingers in the top-left corner.
+ */
+.page-wipe-edge {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background: theme('colors.volt');
+  view-transition-name: wipe-edge;
+  clip-path: polygon(130% 0, calc(130% + 14px) 0, calc(100% + 14px) 100%, 100% 100%);
+}
+
+.page-wipe-edge.is-running {
+  animation: wipe-edge 620ms cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+::view-transition-group(wipe-edge),
+::view-transition-new(wipe-edge) {
+  animation: none;
+}
+
+@keyframes wipe-edge {
+  0% {
+    clip-path: polygon(130% 0, calc(130% + 14px) 0, calc(100% + 14px) 100%, 100% 100%);
+    opacity: 1;
+  }
+  85% { opacity: 1; }
+  100% {
+    clip-path: polygon(0 0, 14px 0, calc(-30% + 14px) 100%, -30% 100%);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none;
+  }
+
+  .page-wipe-edge {
+    display: none;
   }
 }
