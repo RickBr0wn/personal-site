@@ -65,7 +65,7 @@ export default function RunComplete() {
         </dl>
 
         <p className="mt-6 md:mt-8 font-mono text-sm leading-relaxed text-bone/70">
-          You&apos;ve seen everything here. If something caught your eye, I&apos;d love to hear from you.
+          You&apos;ve seen everything I&apos;ve made so far. If any of it sparked an idea, drop me a line.
         </p>
 
         <div className="mt-6 flex flex-col sm:flex-row gap-3">
