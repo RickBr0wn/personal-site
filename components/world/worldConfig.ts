@@ -139,18 +139,39 @@ export type CollectibleData = {
   position: [number, number, number]
 }
 
-/**
- * How far short of its project a chip sits: just inside the level card's trigger,
- * so walking onto a chip also opens that project's card, with no extra shuffle forward.
- */
-const CHIP_OFFSET = PROXIMITY_RADIUS - 0.5
+/** One chip per project, so the count matches the speech lines. */
+export const CHIP_COUNT = WORLD_NODES.length
 
-// One chip per project, on that project's path, so heading to a project collects its chip on the way in.
-export const COLLECTIBLES: CollectibleData[] = WORLD_NODES.map(node => {
-  const [x, , z] = node.position
-  const k = 1 - CHIP_OFFSET / Math.hypot(x, z)
-  return { id: `chip-${node.id}`, position: [x * k, 0, z * k] }
-})
+// Scatter rules. Chips keep well clear of the level triggers: a chip's speech
+// bubble and a level card opening at the same moment fight for attention.
+const STAGE_HALF = 17.5 // inside the fence, with room to turn
+const SPAWN_CLEARANCE = 4
+const LEVEL_CLEARANCE = PROXIMITY_RADIUS + 2 // trigger, plus pickup reach and a margin
+const MONUMENT: [number, number] = [-3.5, -7]
+const MONUMENT_CLEARANCE = 2.5
+const CHIP_SPACING = 5
+
+/**
+ * Place the chips at random across the stage, so each visit is a fresh hunt.
+ * Rejection sampling: try random points and keep the ones that break no rule.
+ * If the rules can't all be met, the spacing between chips relaxes first.
+ */
+export function scatterChips(random: () => number = Math.random): CollectibleData[] {
+  const placed: [number, number][] = []
+  for (let spacing = CHIP_SPACING; placed.length < CHIP_COUNT; spacing *= 0.8) {
+    for (let attempt = 0; attempt < 2000 && placed.length < CHIP_COUNT; attempt++) {
+      const x = (random() * 2 - 1) * STAGE_HALF
+      const z = (random() * 2 - 1) * STAGE_HALF
+      const clear =
+        Math.hypot(x, z) >= SPAWN_CLEARANCE &&
+        Math.hypot(x - MONUMENT[0], z - MONUMENT[1]) >= MONUMENT_CLEARANCE &&
+        WORLD_NODES.every(n => Math.hypot(x - n.position[0], z - n.position[2]) >= LEVEL_CLEARANCE) &&
+        placed.every(([px, pz]) => Math.hypot(x - px, z - pz) >= spacing)
+      if (clear) placed.push([x, z])
+    }
+  }
+  return placed.map(([x, z], i) => ({ id: `chip-${i}`, position: [x, 0, z] }))
+}
 
 /**
  * Said in pickup order, whichever chip it is, so they read as a story from the
@@ -169,7 +190,7 @@ export const SPEECH_LINES = [
 ]
 
 /** Said shortly after the player arrives, so they know to go chip hunting. */
-export const INTRO_LINE = `Hi, I'm Richard. Grab the ${COLLECTIBLES.length} glowing data chips: each one tells you something about me.`
+export const INTRO_LINE = `Hi, I'm Richard. Grab the ${CHIP_COUNT} glowing data chips: each one tells you something about me.`
 
 /** Two-digit level number, shared by the world's level cards and the projects page. */
 export function levelNumber(id: string) {
