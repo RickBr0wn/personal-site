@@ -47,8 +47,8 @@ export default function CameraRig({ characterRef }: CameraRigProps) {
     focusWide.current += ((feel.focus?.wide ? 1 : 0) - focusWide.current) * damp(2, dt)
     const fb = focusBlend.current
     const wide = focusWide.current
-    // A wide focus (the finale) centres on the focus point rather than the midpoint.
-    const pull = 0.5 + wide * 0.35
+    // A wide focus (the finale) leans toward the focus point, but keeps the player in shot.
+    const pull = 0.5 + wide * 0.2
 
     // Pull back a little at speed so running feels faster and you see further.
     const distance = (1 + speedFactor * 0.12) * (1 - fb * 0.25 + wide * 0.9)
@@ -60,7 +60,7 @@ export default function CameraRig({ characterRef }: CameraRigProps) {
     _lookAt.set(charPos.x + lead.x, charPos.y + 1, charPos.z + lead.z)
     _lookAt.x += (focusPoint.x - charPos.x) * pull * fb
     _lookAt.z += (focusPoint.z - charPos.z) * pull * fb
-    _lookAt.y += focusPoint.y * 0.8 * fb
+    _lookAt.y += focusPoint.y * 0.5 * fb
     camera.lookAt(_lookAt)
 
     // Trauma-based shake: strength is trauma squared, so small bumps stay subtle.
