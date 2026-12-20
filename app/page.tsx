@@ -5,7 +5,10 @@ import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { useWorldMode } from '@/context/WorldModeContext'
 import ControlsHint from '@/components/world/ControlsHint'
+import LevelCard from '@/components/world/LevelCard'
+import WorldHud from '@/components/world/WorldHud'
 import KineticField from '@/components/title/KineticField'
+import { htmlPortal } from '@/lib/world/htmlPortal'
 
 const WorldCanvas = dynamic(() => import('@/components/world/WorldCanvas'), {
   ssr: false,
@@ -104,118 +107,136 @@ export default function Home() {
     return () => window.removeEventListener('keydown', onKey)
   }, [is3D, items, selected])
 
+  // Stays mounted across title and world, so 3D labels can always clean up (see htmlPortal).
+  const labelLayer = (
+    <div
+      ref={el => {
+        if (el) htmlPortal.current = el
+      }}
+      className="fixed inset-0 pointer-events-none z-[1]"
+    />
+  )
+
   if (is3D) {
     return (
-      <div className="fixed inset-0" style={{ touchAction: 'none' }}>
-        <WorldCanvas />
-        <ControlsHint />
-        <button
-          onClick={toggle}
-          className="fixed bottom-6 right-6 z-50 px-4 py-2 bg-ink/85 border border-bone/20 text-bone font-mono text-xs tracking-[0.2em] uppercase backdrop-blur-sm hover:border-volt hover:text-volt transition-colors"
-        >
-          Exit to title
-        </button>
-      </div>
+      <>
+        {labelLayer}
+        <div className="fixed inset-0" style={{ touchAction: 'none' }}>
+          <WorldCanvas />
+          <ControlsHint />
+          <WorldHud />
+          <LevelCard />
+          <button
+            onClick={toggle}
+            className="fixed top-5 right-5 z-50 px-4 py-2 bg-ink/85 border border-bone/20 text-bone font-mono text-xs tracking-[0.2em] uppercase backdrop-blur-sm hover:border-volt hover:text-volt transition-colors"
+          >
+            Exit to title
+          </button>
+        </div>
+      </>
     )
   }
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-ink text-bone select-none">
-      <KineticField onBurst={motionReduced ? undefined : shake} onScore={addScore} fpsRef={fpsRef} />
-      <div className="pointer-events-none fixed inset-0 title-vignette" />
+    <>
+      {labelLayer}
+      <div className="fixed inset-0 overflow-hidden bg-ink text-bone select-none">
+        <KineticField onBurst={motionReduced ? undefined : shake} onScore={addScore} fpsRef={fpsRef} />
+        <div className="pointer-events-none fixed inset-0 title-vignette" />
 
-      <div ref={shakeRef} className="relative h-full flex flex-col px-6 md:px-12 py-6">
-        <header className="flex items-start justify-between font-mono text-[11px] tracking-[0.25em] uppercase text-bone/60">
-          <span className="kin-in" style={{ animationDelay: '0ms' }}>
-            <span className="text-volt">RB</span> / Rick Brown
-          </span>
-          <span className="kin-in text-right" style={{ animationDelay: '80ms' }}>
-            {motionReduced ? (
-              'South East, UK'
-            ) : (
-              <>
-                Score <span ref={scoreRef} className="text-volt tabular-nums">000000</span>
-                <br />
-                Hi <span ref={hiRef} className="text-bone tabular-nums">000000</span>
-                <span className="mx-2 text-bone/30">·</span>
-                FPS <span ref={fpsRef} className="text-bone tabular-nums">60</span>
-              </>
-            )}
-          </span>
-        </header>
-
-        <main className="flex-1 flex flex-col justify-center md:pl-[7vw]">
-          <p
-            className="kin-in font-mono text-xs md:text-sm tracking-[0.3em] uppercase text-volt mb-4"
-            style={{ animationDelay: '120ms' }}
-          >
-            Player one: Rick Brown
-          </p>
-
-          <h1 className="font-display uppercase leading-[0.86] tracking-tight text-[clamp(3rem,min(26vw,23vh),16rem)]">
-            <span className="kin-slam block" style={{ animationDelay: '180ms' }}>
-              Game
+        <div ref={shakeRef} className="relative h-full flex flex-col px-6 md:px-12 py-6">
+          <header className="flex items-start justify-between font-mono text-[11px] tracking-[0.25em] uppercase text-bone/60">
+            <span className="kin-in" style={{ animationDelay: '0ms' }}>
+              <span className="text-volt">RB</span> / Rick Brown
             </span>
-            <span className="kin-slam block title-outline" style={{ animationDelay: '300ms' }}>
-              Dev
+            <span className="kin-in text-right" style={{ animationDelay: '80ms' }}>
+              {motionReduced ? (
+                'South East, UK'
+              ) : (
+                <>
+                  Score <span ref={scoreRef} className="text-volt tabular-nums">000000</span>
+                  <br />
+                  Hi <span ref={hiRef} className="text-bone tabular-nums">000000</span>
+                  <span className="mx-2 text-bone/30">·</span>
+                  FPS <span ref={fpsRef} className="text-bone tabular-nums">60</span>
+                </>
+              )}
             </span>
-          </h1>
+          </header>
 
-          <p
-            className="kin-in mt-[2.5vh] font-mono text-sm md:text-base text-bone/70 flex items-center gap-3"
-            style={{ animationDelay: '460ms' }}
-          >
-            <span>Builds in</span>
-            <span className="inline-block overflow-hidden h-[1.5em] align-bottom">
-              <span key={stackIndex} className="block text-bone stack-tick">
-                {STACK[stackIndex]}
+          <main className="flex-1 flex flex-col justify-center md:pl-[7vw]">
+            <p
+              className="kin-in font-mono text-xs md:text-sm tracking-[0.3em] uppercase text-volt mb-4"
+              style={{ animationDelay: '120ms' }}
+            >
+              Player one: Rick Brown
+            </p>
+
+            <h1 className="font-display uppercase leading-[0.86] tracking-tight text-[clamp(3rem,min(26vw,23vh),16rem)]">
+              <span className="kin-slam block" style={{ animationDelay: '180ms' }}>
+                Game
               </span>
-            </span>
-          </p>
+              <span className="kin-slam block title-outline" style={{ animationDelay: '300ms' }}>
+                Dev
+              </span>
+            </h1>
 
-          <nav aria-label="Main menu" className="mt-[5vh] flex flex-col items-start">
-            {items.map((item, i) => {
-              const active = i === selected
-              return (
-                <button
-                  key={item.label}
-                  onMouseEnter={() => setSelected(i)}
-                  onFocus={() => setSelected(i)}
-                  onClick={item.action}
-                  className="kin-in group flex items-baseline gap-4 py-1 outline-none"
-                  style={{ animationDelay: `${560 + i * 70}ms` }}
-                >
-                  <span
-                    aria-hidden
-                    className={`font-mono text-volt text-sm transition-opacity ${active ? 'opacity-100' : 'opacity-0'}`}
-                  >
-                    ▶
-                  </span>
-                  <span
-                    className={`font-display uppercase text-[clamp(1.75rem,4.6vh,2.5rem)] leading-[1.15] tracking-wide transition-all duration-150 ${
-                      active ? 'text-volt translate-x-2' : 'text-bone/50'
-                    }`}
-                  >
-                    {item.label}
-                  </span>
-                  <span
-                    className={`hidden sm:inline font-mono text-[11px] tracking-[0.25em] uppercase transition-opacity ${
-                      active ? 'opacity-60' : 'opacity-0'
-                    }`}
-                  >
-                    {item.hint}
-                  </span>
-                </button>
-              )
-            })}
-          </nav>
-        </main>
+            <p
+              className="kin-in mt-[2.5vh] font-mono text-sm md:text-base text-bone/70 flex items-center gap-3"
+              style={{ animationDelay: '460ms' }}
+            >
+              <span>Builds in</span>
+              <span className="inline-block overflow-hidden h-[1.5em] align-bottom">
+                <span key={stackIndex} className="block text-bone stack-tick">
+                  {STACK[stackIndex]}
+                </span>
+              </span>
+            </p>
 
-        <footer className="flex items-end justify-between font-mono text-[11px] tracking-[0.25em] uppercase text-bone/40">
-          <span className="hidden md:inline">▲▼ select · Enter confirm{!motionReduced && ' · shoot the ships'}</span>
-          <span>{!motionReduced && 'South East, UK · '}© {new Date().getFullYear()}</span>
-        </footer>
+            <nav aria-label="Main menu" className="mt-[5vh] flex flex-col items-start">
+              {items.map((item, i) => {
+                const active = i === selected
+                return (
+                  <button
+                    key={item.label}
+                    onMouseEnter={() => setSelected(i)}
+                    onFocus={() => setSelected(i)}
+                    onClick={item.action}
+                    className="kin-in group flex items-baseline gap-4 py-1 outline-none"
+                    style={{ animationDelay: `${560 + i * 70}ms` }}
+                  >
+                    <span
+                      aria-hidden
+                      className={`font-mono text-volt text-sm transition-opacity ${active ? 'opacity-100' : 'opacity-0'}`}
+                    >
+                      ▶
+                    </span>
+                    <span
+                      className={`font-display uppercase text-[clamp(1.75rem,4.6vh,2.5rem)] leading-[1.15] tracking-wide transition-all duration-150 ${
+                        active ? 'text-volt translate-x-2' : 'text-bone/50'
+                      }`}
+                    >
+                      {item.label}
+                    </span>
+                    <span
+                      className={`hidden sm:inline font-mono text-[11px] tracking-[0.25em] uppercase transition-opacity ${
+                        active ? 'opacity-60' : 'opacity-0'
+                      }`}
+                    >
+                      {item.hint}
+                    </span>
+                  </button>
+                )
+              })}
+            </nav>
+          </main>
+
+          <footer className="flex items-end justify-between font-mono text-[11px] tracking-[0.25em] uppercase text-bone/40">
+            <span className="hidden md:inline">▲▼ select · Enter confirm{!motionReduced && ' · shoot the ships'}</span>
+            <span>{!motionReduced && 'South East, UK · '}© {new Date().getFullYear()}</span>
+          </footer>
+        </div>
       </div>
-    </div>
+    </>
   )
 }

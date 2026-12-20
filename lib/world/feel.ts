@@ -13,6 +13,8 @@ export const feel = {
   /** Character velocity, read by the camera to look ahead. */
   vx: 0,
   vz: 0,
+  /** World point the camera should ease toward, e.g. an open level. */
+  focus: null as { x: number; z: number } | null,
 }
 
 export function addTrauma(amount: number) {

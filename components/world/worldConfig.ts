@@ -10,11 +10,19 @@ export type ProjectNodeData = {
   color: string
   liveLabel?: string
   githubLabel?: string
+  /** Shown on the level card, e.g. "Game" or "iOS". */
+  kind: string
+  stack: string[]
+  /** False for private repos: their links would 404 for visitors, so the card hides them. */
+  publicSource: boolean
 }
 
 export const WORLD_NODES: ProjectNodeData[] = [
   {
     id: 'hackshell',
+    kind: 'Web',
+    stack: ['Next.js', 'TypeScript', 'Supabase', 'Stripe', 'Docker'],
+    publicSource: false,
     label: 'hackshell',
     oneliner: 'Browser terminal for HTB and CTF players. SSH via Tailscale, no local setup.',
     live: 'https://hackshell-psi.vercel.app/',
@@ -24,6 +32,9 @@ export const WORLD_NODES: ProjectNodeData[] = [
   },
   {
     id: 'horse-racing',
+    kind: 'Game',
+    stack: ['Next.js', 'TypeScript', 'Prisma', 'Neon', 'Pusher'],
+    publicSource: true,
     label: 'horse-racing',
     oneliner: 'Multiplayer horse racing party game. Bet fake money, pick your horse.',
     live: 'https://horse-racing-five.vercel.app',
@@ -33,6 +44,9 @@ export const WORLD_NODES: ProjectNodeData[] = [
   },
   {
     id: 'leafy-living',
+    kind: 'Web',
+    stack: ['Next.js', 'Tailwind', 'Resend'],
+    publicSource: false,
     label: 'leafy living',
     oneliner: 'A UK brand about plants, handmade pots, and making your home greener.',
     live: 'http://leafy-living.com',
@@ -42,6 +56,9 @@ export const WORLD_NODES: ProjectNodeData[] = [
   },
   {
     id: 'nurchi',
+    kind: 'Game',
+    stack: ['Swift', 'SwiftUI'],
+    publicSource: false,
     label: 'nurchi',
     oneliner: 'Raise a virtual pet. Keep it fed, keep it happy, try not to let it die.',
     live: 'https://github.com/RickBr0wn/nurchi',
@@ -51,6 +68,9 @@ export const WORLD_NODES: ProjectNodeData[] = [
   },
   {
     id: 'claynote',
+    kind: 'iOS',
+    stack: ['Swift', 'SwiftUI'],
+    publicSource: false,
     label: 'Thrown',
     oneliner: 'Tracking pottery pieces from first touch to final glaze.',
     live: 'https://github.com/RickBr0wn/claynote',
@@ -60,6 +80,9 @@ export const WORLD_NODES: ProjectNodeData[] = [
   },
   {
     id: 'caffeine',
+    kind: 'macOS',
+    stack: ['Swift', 'AppKit', 'App Intents'],
+    publicSource: true,
     label: 'caffeine',
     oneliner: 'Keeps your Mac display awake. Menu bar toggle, timer, Siri support.',
     live: 'https://github.com/RickBr0wn/caffeine',
@@ -69,6 +92,9 @@ export const WORLD_NODES: ProjectNodeData[] = [
   },
   {
     id: 'github',
+    kind: 'Hub',
+    stack: [],
+    publicSource: true,
     label: 'GitHub',
     oneliner: 'The rest of the work lives here.',
     live: 'https://github.com/RickBr0wn',
@@ -78,6 +104,9 @@ export const WORLD_NODES: ProjectNodeData[] = [
   },
   {
     id: 'open-source',
+    kind: 'Open source',
+    stack: ['JavaScript', 'Lua'],
+    publicSource: true,
     label: 'open source',
     oneliner: 'Merged PRs to p5.js Web Editor. Nmap fix pending review.',
     live: 'https://github.com/processing/p5.js-web-editor/pulls?q=author%3ARickBr0wn',
@@ -89,23 +118,24 @@ export const WORLD_NODES: ProjectNodeData[] = [
   },
 ]
 
-export type SpeechNodeData = {
+export type CollectibleData = {
   id: string
   position: [number, number, number]
-  radius: number
 }
 
-export const SPEECH_NODES: SpeechNodeData[] = [
-  { id: 's1', position: [6.5, 0, 3], radius: 2 },
-  { id: 's2', position: [0, 0, 6], radius: 2 },
-  { id: 's3', position: [-6.5, 0, 3], radius: 2 },
-  { id: 's4', position: [-6.5, 0, -3.5], radius: 2 },
-  { id: 's5', position: [-2.5, 0, -8], radius: 2 },
-  { id: 's6', position: [2.5, 0, -8], radius: 2 },
-  { id: 's7', position: [6.5, 0, -3.5], radius: 2 },
-  { id: 's8', position: [0, 0, -2], radius: 2 },
+// Spread between the project paths so finding them all means exploring the map.
+export const COLLECTIBLES: CollectibleData[] = [
+  { id: 'c1', position: [5, 0, 1.5] },
+  { id: 'c2', position: [-4.5, 0, 6] },
+  { id: 'c3', position: [-15, 0, -4] },
+  { id: 'c4', position: [14, 0, 2] },
+  { id: 'c5', position: [-6, 0, -15] },
+  { id: 'c6', position: [6, 0, -7] },
+  { id: 'c7', position: [15, 0, 14] },
+  { id: 'c8', position: [-16, 0, 9] },
 ]
 
+/** One line per collectible, in the same order as COLLECTIBLES. */
 export const SPEECH_LINES = [
   'Unity and C# for games. TypeScript and three.js when it runs in a browser.',
   'Games first. Web and iOS apps when something needs building.',

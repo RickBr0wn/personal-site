@@ -64,3 +64,43 @@
     opacity: 1;
   }
 }
+
+/* World overlays */
+@layer components {
+  .level-card {
+    animation: level-in-up 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @media (min-width: 768px) {
+    .level-card {
+      animation-name: level-in-side;
+    }
+  }
+
+  .world-banner {
+    animation: banner-in 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@keyframes level-in-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes level-in-side {
+  0% { transform: translateX(100%) skewX(-6deg); }
+  70% { transform: translateX(-2%) skewX(1deg); }
+  100% { transform: translateX(0) skewX(0); }
+}
+
+@keyframes banner-in {
+  from { opacity: 0; transform: translate(-50%, 20px) scale(0.9); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-card,
+  .world-banner {
+    animation: none;
+  }
+}
