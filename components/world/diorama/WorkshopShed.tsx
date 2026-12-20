@@ -1,10 +1,9 @@
 import * as THREE from 'three'
-import type { ThreeEvent } from '@react-three/fiber'
 import type { Group } from 'three'
 import type { ProjectNodeData } from '../worldConfig'
 import { toonGradientMap as gradientMap } from '@/lib/world/toonGradient'
 import DioramaBase from './DioramaBase'
-import PillLabel from './PillLabel'
+import DioramaHeroProp from './DioramaHeroProp'
 
 interface WorkshopShedProps {
   node: ProjectNodeData
@@ -18,10 +17,6 @@ const EASEL_COLOR = '#a07848'
 const CANVAS_COLOR = '#f5ede0'
 const GLASS_RIM_COLOR = '#7a5c2e'
 const GLASS_LENS_COLOR = '#bcdff5'
-
-function openLink(url: string) {
-  window.open(url, '_blank', 'noopener,noreferrer')
-}
 
 function Shed() {
   return (
@@ -38,14 +33,9 @@ function Shed() {
   )
 }
 
-interface EaselProps {
-  label: string
-  onClick: (e: ThreeEvent<MouseEvent>) => void
-}
-
-function Easel({ label, onClick }: EaselProps) {
+function Easel() {
   return (
-    <group position={[-0.9, 0, 0.6]} onClick={onClick}>
+    <group position={[-0.9, 0, 0.6]}>
       <mesh position={[0, 0.6, 0]} rotation={[0.15, 0, 0]} castShadow>
         <boxGeometry args={[0.55, 0.7, 0.04]} />
         <meshToonMaterial color={CANVAS_COLOR} gradientMap={gradientMap} />
@@ -58,19 +48,13 @@ function Easel({ label, onClick }: EaselProps) {
         <cylinderGeometry args={[0.02, 0.02, 0.7, 5]} />
         <meshToonMaterial color={EASEL_COLOR} gradientMap={gradientMap} />
       </mesh>
-      <PillLabel position={[0, 1.15, 0]} text={label} />
     </group>
   )
 }
 
-interface MagnifyingGlassProps {
-  label: string
-  onClick: (e: ThreeEvent<MouseEvent>) => void
-}
-
-function MagnifyingGlass({ label, onClick }: MagnifyingGlassProps) {
+function MagnifyingGlass() {
   return (
-    <group position={[0.9, 0.55, 0.6]} onClick={onClick}>
+    <group position={[0.9, 0.55, 0.6]}>
       <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
         <torusGeometry args={[0.22, 0.05, 8, 16]} />
         <meshToonMaterial color={GLASS_RIM_COLOR} gradientMap={gradientMap} />
@@ -83,27 +67,19 @@ function MagnifyingGlass({ label, onClick }: MagnifyingGlassProps) {
         <cylinderGeometry args={[0.035, 0.035, 0.45, 6]} />
         <meshToonMaterial color={GLASS_RIM_COLOR} gradientMap={gradientMap} />
       </mesh>
-      <PillLabel position={[0, 0.6, 0]} text={label} />
     </group>
   )
 }
 
-export default function WorkshopShed({ node }: WorkshopShedProps) {
-  const handleEaselClick = (e: ThreeEvent<MouseEvent>) => {
-    e.stopPropagation()
-    openLink(node.live)
-  }
-  const handleGlassClick = (e: ThreeEvent<MouseEvent>) => {
-    e.stopPropagation()
-    openLink(node.github)
-  }
-
+// Its two links (p5.js and Nmap) live on the level card like every other project's.
+export default function WorkshopShed({ node, characterRef, onWalkTo }: WorkshopShedProps) {
   return (
     <DioramaBase position={node.position} platformSize={[2.6, 2.6]}>
       <Shed />
-      <Easel label={node.liveLabel ?? 'Live'} onClick={handleEaselClick} />
-      <MagnifyingGlass label={node.githubLabel ?? 'GitHub'} onClick={handleGlassClick} />
-      <PillLabel position={[0, 2.1, -0.8]} text={node.label} />
+      <DioramaHeroProp node={node} characterRef={characterRef} onWalkTo={onWalkTo} labelHeight={2.1}>
+        <Easel />
+        <MagnifyingGlass />
+      </DioramaHeroProp>
     </DioramaBase>
   )
 }
