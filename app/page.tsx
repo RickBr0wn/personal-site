@@ -197,7 +197,7 @@ export default function Home() {
             >
               <span>Makes games and apps in</span>
               <span className="inline-block overflow-hidden h-[1.5em] align-bottom">
-                <span key={stackIndex} className="block text-bone stack-tick">
+                <span key={stackIndex} className="block text-volt stack-tick">
                   {STACK[stackIndex]}
                 </span>
               </span>
