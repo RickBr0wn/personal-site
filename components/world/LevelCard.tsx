@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { WORLD_NODES, levelNumber, projectLinks } from './worldConfig'
-import { game, useGame } from '@/lib/world/gameState'
+import { useGame } from '@/lib/world/gameState'
 
 /**
  * Full-height level card for the project the player is standing at. Lives in the
@@ -25,23 +25,12 @@ export default function LevelCard() {
   const primaryUrl = links?.primaryUrl ?? null
   const sourceUrl = links?.sourceUrl ?? null
 
-  // A project with nothing to open counts as explored once its card has been seen.
-  useEffect(() => {
-    if (open && node && !primaryUrl && !sourceUrl) game.explore(node.id)
-  }, [open, node, primaryUrl, sourceUrl])
-
   useEffect(() => {
     if (!open || !node) return
     const onKey = (e: KeyboardEvent) => {
       const key = e.key.toLowerCase()
-      if (key === 'e' && primaryUrl) {
-        window.open(primaryUrl, '_blank', 'noopener,noreferrer')
-        game.explore(node.id)
-      }
-      if (key === 'r' && sourceUrl) {
-        window.open(sourceUrl, '_blank', 'noopener,noreferrer')
-        game.explore(node.id)
-      }
+      if (key === 'e' && primaryUrl) window.open(primaryUrl, '_blank', 'noopener,noreferrer')
+      if (key === 'r' && sourceUrl) window.open(sourceUrl, '_blank', 'noopener,noreferrer')
       if (key === 'escape') setDismissed(node.id)
     }
     window.addEventListener('keydown', onKey)
@@ -83,7 +72,6 @@ export default function LevelCard() {
         {primaryUrl ? (
           <a
             href={primaryUrl}
-            onClick={() => game.explore(node.id)}
             target="_blank"
             rel="noopener noreferrer"
             className="flex-1 text-center bg-volt text-ink font-mono text-xs font-bold tracking-[0.2em] uppercase px-4 py-3 hover:bg-bone transition-colors"
@@ -99,7 +87,6 @@ export default function LevelCard() {
         {sourceUrl && (
           <a
             href={sourceUrl}
-            onClick={() => game.explore(node.id)}
             target="_blank"
             rel="noopener noreferrer"
             className="flex-1 text-center border border-bone/30 font-mono text-xs tracking-[0.2em] uppercase px-4 py-3 hover:border-volt hover:text-volt transition-colors"
