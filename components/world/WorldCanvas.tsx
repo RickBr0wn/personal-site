@@ -11,7 +11,7 @@ import Character from './Character'
 import CameraRig from './CameraRig'
 import Collectible from './Collectible'
 import SpeechBubble from './SpeechBubble'
-import { WORLD_NODES, COLLECTIBLES, SPEECH_LINES } from './worldConfig'
+import { WORLD_NODES, COLLECTIBLES, SPEECH_LINES, INTRO_LINE } from './worldConfig'
 import { game } from '@/lib/world/gameState'
 import { feel } from '@/lib/world/feel'
 import Trees from './Trees'
@@ -67,7 +67,7 @@ export default function WorldCanvas() {
     }
   }, [])
 
-  const showLine = useCallback((line: string) => {
+  const showLine = useCallback((line: string, durationMs = 4500) => {
     if (speechTimeout.current) clearTimeout(speechTimeout.current)
     // The final chip triggers the completion banner instead, which would sit on top of a bubble.
     if (game.get().collected.length === COLLECTIBLES.length) {
@@ -75,8 +75,16 @@ export default function WorldCanvas() {
       return
     }
     setActiveSpeechLine(line)
-    speechTimeout.current = setTimeout(() => setActiveSpeechLine(null), 4500)
+    speechTimeout.current = setTimeout(() => setActiveSpeechLine(null), durationMs)
   }, [])
+
+  // Tell the player about the chips once they've had a moment to look around.
+  useEffect(() => {
+    const id = setTimeout(() => {
+      if (game.get().collected.length === 0) showLine(INTRO_LINE, 6500)
+    }, 1000)
+    return () => clearTimeout(id)
+  }, [showLine])
 
   return (
     <KeyboardControls map={keyMap}>
@@ -128,12 +136,13 @@ export default function WorldCanvas() {
             />
           )
         })}
-        {COLLECTIBLES.map((chip, i) => (
+        {COLLECTIBLES.map(chip => (
           <Collectible
             key={chip.id}
             data={chip}
             characterRef={characterRef}
-            onCollect={() => showLine(SPEECH_LINES[i])}
+            // collect() has already run, so the count is this chip's place in the pickup order.
+            onCollect={() => showLine(SPEECH_LINES[game.get().collected.length - 1] ?? '')}
           />
         ))}
         {activeSpeechLine && (

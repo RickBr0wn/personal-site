@@ -139,29 +139,34 @@ export type CollectibleData = {
   position: [number, number, number]
 }
 
-// Spread between the project paths so finding them all means exploring the map.
-export const COLLECTIBLES: CollectibleData[] = [
-  { id: 'c1', position: [5, 0, 1.5] },
-  { id: 'c2', position: [-4.5, 0, 6] },
-  { id: 'c3', position: [-15, 0, -4] },
-  { id: 'c4', position: [14, 0, 2] },
-  { id: 'c5', position: [-6, 0, -15] },
-  { id: 'c6', position: [6, 0, -7] },
-  { id: 'c7', position: [15, 0, 14] },
-  { id: 'c8', position: [-16, 0, 9] },
+/** How far short of its project a chip sits: just outside the level card's trigger. */
+const CHIP_OFFSET = PROXIMITY_RADIUS + 1
+
+// One chip per project, on that project's path, so heading to a project collects its chip on the way in.
+export const COLLECTIBLES: CollectibleData[] = WORLD_NODES.map(node => {
+  const [x, , z] = node.position
+  const k = 1 - CHIP_OFFSET / Math.hypot(x, z)
+  return { id: `chip-${node.id}`, position: [x * k, 0, z * k] }
+})
+
+/**
+ * Said in pickup order, whichever chip it is, so they read as a story from the
+ * first chip onwards. The last chip shows the completion banner instead, so
+ * there is one line fewer than there are chips. Keep them factual and short:
+ * the bubble is about 220px wide.
+ */
+export const SPEECH_LINES = [
+  "That's one. In a hurry? Space dashes, or double-click (double-tap) where you're heading.",
+  "I'm a self-taught developer, based in the South East of England.",
+  'Gamer all my life. Now I make them: Unity and C#, three.js for the browser.',
+  "This whole world is React and three.js. You're walking around my portfolio.",
+  'Swift when it lives on Apple kit: a Mac menu bar app and a virtual pet so far.',
+  'Away from the keyboard I throw pots. That is where Thrown came from.',
+  'I have fixes merged into the p5.js Web Editor. One for Nmap is in review.',
 ]
 
-/** One line per collectible, in the same order as COLLECTIBLES. */
-export const SPEECH_LINES = [
-  'Unity and C# for games. TypeScript and three.js when it runs in a browser.',
-  'Games first. Web and iOS apps when something needs building.',
-  'Based in South East England.',
-  "TypeScript is my daily driver. Swift when I'm on Apple platforms.",
-  'I made a Unity game once. Then another. Then a few more.',
-  'I also make pottery. Keeps me sane.',
-  'Open source contributor. Small PRs, real impact.',
-  'Drop me a line: info@rickbrown.co.uk',
-]
+/** Said shortly after the player arrives, so they know to go chip hunting. */
+export const INTRO_LINE = `Hi, I'm Richard. Grab the ${COLLECTIBLES.length} glowing data chips: each one tells you something about me.`
 
 /** Two-digit level number, shared by the world's level cards and the projects page. */
 export function levelNumber(id: string) {
