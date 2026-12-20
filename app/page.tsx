@@ -27,7 +27,7 @@ const pad = (n: number) => String(n).padStart(6, '0')
 type MenuItem = { label: string; hint: string; action: () => void }
 
 export default function Home() {
-  const { is3D, toggle, motionReduced } = useWorldMode()
+  const { is3D, motionReduced } = useWorldMode()
   const navigate = usePageWipe()
   const shakeRef = useRef<HTMLDivElement>(null)
   const fpsRef = useRef<HTMLSpanElement>(null)
@@ -42,7 +42,7 @@ export default function Home() {
   // Memoised so the menu's key listener below isn't torn down and re-added on every render.
   const items: MenuItem[] = useMemo(
     () => [
-      ...(motionReduced ? [] : [{ label: 'Play', hint: 'Walk the world', action: () => navigate('/', toggle) }]),
+      ...(motionReduced ? [] : [{ label: 'Play', hint: 'Walk the world', action: () => navigate('/', { world: true }) }]),
       { label: 'Projects', hint: 'Level select', action: () => navigate('/dev') },
       { label: 'About', hint: 'Player profile', action: () => navigate('/about') },
       {
@@ -51,7 +51,7 @@ export default function Home() {
         action: () => window.open('https://github.com/RickBr0wn', '_blank', 'noopener,noreferrer'),
       },
     ],
-    [motionReduced, toggle, navigate],
+    [motionReduced, navigate],
   )
 
   const shake = useCallback((strength: number) => {
@@ -138,7 +138,7 @@ export default function Home() {
         <LevelCard />
         <RunComplete />
         <button
-          onClick={() => navigate('/', toggle)}
+          onClick={() => navigate('/', { world: false })}
           className="fixed top-5 right-5 z-50 px-4 py-2 bg-ink/85 border border-bone/20 text-bone font-mono text-xs tracking-[0.2em] uppercase backdrop-blur-sm hover:border-volt hover:text-volt transition-colors"
         >
           Exit to title
