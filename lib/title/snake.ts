@@ -32,7 +32,7 @@ const DIRS: Point[] = [
   { x: 0, y: -1 },
 ]
 
-export function createSnake({ fontFamily, hiScore, onHiScore, onChange, calm }: GameOptions): ArcadeGame {
+export function createSnake({ fontFamily, hiScore, onHiScore, onChange, calm, sfx = () => {} }: GameOptions): ArcadeGame {
   let state: GameState = 'ready'
   let score = 0
   let hi = hiScore
@@ -102,6 +102,7 @@ export function createSnake({ fontFamily, hiScore, onHiScore, onChange, calm }: 
       reset()
       stateTime = 0
       edges.swallow()
+      sfx('start')
     }
     report()
   }
@@ -152,6 +153,7 @@ export function createSnake({ fontFamily, hiScore, onHiScore, onChange, calm }: 
     if (state === 'playing') {
       state = 'dying'
       stateTime = 0
+      sfx('die')
     } else {
       respawn()
     }
@@ -176,8 +178,10 @@ export function createSnake({ fontFamily, hiScore, onHiScore, onChange, calm }: 
       grow += 2
       addScore(10 * level)
       if (state === 'playing') {
+        const was = level
         eaten++
         level = 1 + Math.floor(eaten / PER_LEVEL)
+        sfx(level > was ? 'level' : 'eat')
       }
       const cx = FIELD_X + food.x * CELL + CELL / 2
       const cy = FIELD_Y + food.y * CELL + CELL / 2
@@ -196,6 +200,7 @@ export function createSnake({ fontFamily, hiScore, onHiScore, onChange, calm }: 
     if (state === 'dying' && stateTime > 1) {
       state = 'over'
       stateTime = 0
+      sfx('over')
       demoStarted = false
     }
 

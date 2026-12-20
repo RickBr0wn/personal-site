@@ -2,12 +2,30 @@
 
 import { useEffect } from 'react'
 import { CHIP_COUNT, WORLD_NODES } from './worldConfig'
-import { game, useGame, MAX_LIVES, exploredCount } from '@/lib/world/gameState'
+import { game, useGame, MAX_LIVES, exploredCount, type GameState } from '@/lib/world/gameState'
+import { play } from '@/lib/sound'
+
+/** Plays a sound for each thing that happens in the world, read from changes to the game state. */
+function useWorldSounds() {
+  useEffect(() => {
+    let before: GameState = game.get()
+    return game.subscribe(() => {
+      const now = game.get()
+      if (now.phase === 'finale' && before.phase === 'playing') play('fanfare')
+      else if (now.cheer && now.cheer !== before.cheer) play('level')
+      else if (now.collected.length > before.collected.length) play('collect')
+      else if (now.explored.length > before.explored.length) play('beam')
+      if (now.caught > before.caught) play('die')
+      before = now
+    })
+  }, [])
+}
 
 const TOTAL = CHIP_COUNT
 
 /** Chip and project counters, lives, and a banner when one of the two goals is finished. */
 export default function WorldHud() {
+  useWorldSounds()
   const found = useGame(s => s.collected.length)
   const lives = useGame(s => s.lives)
   const explored = useGame(exploredCount)

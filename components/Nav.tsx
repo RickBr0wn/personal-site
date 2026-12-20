@@ -3,6 +3,7 @@
 import { WipeLink } from '@/components/site/PageWipe'
 import { usePathname } from 'next/navigation'
 import PlayWorldButton from '@/components/site/PlayWorldButton'
+import SoundToggle from '@/components/site/SoundToggle'
 
 const links = [
   { href: '/dev', label: 'Projects' },
@@ -33,6 +34,7 @@ export default function Nav() {
               </WipeLink>
             )
           })}
+          <SoundToggle compact />
           <PlayWorldButton compact />
         </div>
       </nav>

@@ -14,6 +14,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useWorldMode } from '@/context/WorldModeContext'
+import { play } from '@/lib/sound'
 
 /**
  * Goes to `href` behind a diagonal wipe. `world` asks for the 3D world to be on or off at the
@@ -113,6 +114,7 @@ export function PageWipeProvider({ children }: { children: ReactNode }) {
   const wipe = useCallback((href: string | (() => string), from: WipeFrom, go: () => void) => {
     const samePage = typeof href === 'string' && pathnameRef.current === href
     running.current = true
+    play('whoosh')
     // Set before the transition starts: the browser reads it when it builds the animation.
     document.documentElement.dataset.wipe = from
     let stripe: HTMLDivElement | null = null
