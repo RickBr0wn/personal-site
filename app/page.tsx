@@ -121,18 +121,22 @@ export default function Home() {
     return (
       <>
         {labelLayer}
+        {/*
+          Only the canvas lives in this wrapper. A fixed element is its own stacking
+          context, so HUD pieces inside it could never rise above the label layer.
+        */}
         <div className="fixed inset-0" style={{ touchAction: 'none' }}>
           <WorldCanvas />
-          <ControlsHint />
-          <WorldHud />
-          <LevelCard />
-          <button
-            onClick={toggle}
-            className="fixed top-5 right-5 z-50 px-4 py-2 bg-ink/85 border border-bone/20 text-bone font-mono text-xs tracking-[0.2em] uppercase backdrop-blur-sm hover:border-volt hover:text-volt transition-colors"
-          >
-            Exit to title
-          </button>
         </div>
+        <ControlsHint />
+        <WorldHud />
+        <LevelCard />
+        <button
+          onClick={toggle}
+          className="fixed top-5 right-5 z-50 px-4 py-2 bg-ink/85 border border-bone/20 text-bone font-mono text-xs tracking-[0.2em] uppercase backdrop-blur-sm hover:border-volt hover:text-volt transition-colors"
+        >
+          Exit to title
+        </button>
       </>
     )
   }

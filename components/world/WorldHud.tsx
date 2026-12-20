@@ -16,7 +16,11 @@ export default function WorldHud() {
     if (!complete) return
     setBanner(true)
     const id = setTimeout(() => setBanner(false), 5000)
-    return () => clearTimeout(id)
+    // If the run resets before the timer fires, hide the banner too, or it sticks.
+    return () => {
+      clearTimeout(id)
+      setBanner(false)
+    }
   }, [complete])
 
   return (
