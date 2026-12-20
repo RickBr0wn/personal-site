@@ -32,7 +32,7 @@ Link previews (`/opengraph-image`, `/twitter-image`) are generated at build time
 |---|---|
 | `W` `A` `S` `D` or arrow keys | Run |
 | Click the floor | Walk there |
-| `Space` or `Shift` | Dash |
+| `Space` | Dash |
 | Double-click the floor | Dash there |
 | Reach a beacon | Open that project's level card |
 | `E` / `R` | Open the project / its source, while a card is open |

@@ -30,7 +30,8 @@ const keyMap = [
   { name: 'back', keys: ['ArrowDown', 'KeyS'] },
   { name: 'left', keys: ['ArrowLeft', 'KeyA'] },
   { name: 'right', keys: ['ArrowRight', 'KeyD'] },
-  { name: 'dash', keys: ['Space', 'ShiftLeft', 'ShiftRight'] },
+  // Not Shift: it fires on screenshot shortcuts like Cmd+Shift+4.
+  { name: 'dash', keys: ['Space'] },
 ]
 
 export default function WorldCanvas() {
