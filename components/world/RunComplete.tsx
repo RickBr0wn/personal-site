@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { CHIP_COUNT, WORLD_NODES } from './worldConfig'
 import { game, useGame } from '@/lib/world/gameState'
 import { useWorldMode } from '@/context/WorldModeContext'
+import { usePageWipe } from '@/components/site/PageWipe'
 
 const EMAIL = 'info@rickbrown.co.uk'
 const GITHUB = 'https://github.com/RickBr0wn'
@@ -19,6 +20,7 @@ export default function RunComplete() {
   const time = useGame(s => (s.finishedAt === null ? 0 : s.finishedAt - s.startedAt))
   const caught = useGame(s => s.caught)
   const { toggle } = useWorldMode()
+  const navigate = usePageWipe()
 
   useEffect(() => {
     if (!open) return
@@ -92,7 +94,7 @@ export default function RunComplete() {
             Keep exploring
           </button>
           <button
-            onClick={toggle}
+            onClick={() => navigate('/', toggle)}
             className="flex-1 border border-bone/15 font-mono text-xs tracking-[0.2em] uppercase px-4 py-3 text-bone/70 hover:border-volt hover:text-volt transition-colors"
           >
             Exit to title
