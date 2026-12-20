@@ -1,10 +1,10 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { COLLECTIBLES } from './worldConfig'
+import { CHIP_COUNT } from './worldConfig'
 import { useGame } from '@/lib/world/gameState'
 
-const TOTAL = COLLECTIBLES.length
+const TOTAL = CHIP_COUNT
 
 /** Collectible counter, plus a banner when the last chip is found. */
 export default function WorldHud() {

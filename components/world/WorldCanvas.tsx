@@ -11,7 +11,7 @@ import Character from './Character'
 import CameraRig from './CameraRig'
 import Collectible from './Collectible'
 import SpeechBubble from './SpeechBubble'
-import { WORLD_NODES, COLLECTIBLES, SPEECH_LINES, INTRO_LINE } from './worldConfig'
+import { WORLD_NODES, CHIP_COUNT, scatterChips, SPEECH_LINES, INTRO_LINE } from './worldConfig'
 import { game } from '@/lib/world/gameState'
 import { feel } from '@/lib/world/feel'
 import Monoliths from './Monoliths'
@@ -41,6 +41,8 @@ export default function WorldCanvas() {
   const speechTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Bloom is a full-screen pass; skip it on touch devices to protect phone frame rates.
   const [effects] = useState(() => !window.matchMedia('(pointer: coarse)').matches)
+  // A fresh layout each time the world opens.
+  const [chips] = useState(() => scatterChips())
 
   const handleFloorClick = (point: THREE.Vector3) => {
     walkTarget.current = new THREE.Vector3(point.x, 0, point.z)
@@ -68,7 +70,7 @@ export default function WorldCanvas() {
   const showLine = useCallback((line: string, durationMs = 4500) => {
     if (speechTimeout.current) clearTimeout(speechTimeout.current)
     // The final chip triggers the completion banner instead, which would sit on top of a bubble.
-    if (game.get().collected.length === COLLECTIBLES.length) {
+    if (game.get().collected.length === CHIP_COUNT) {
       setActiveSpeechLine(null)
       return
     }
@@ -132,7 +134,7 @@ export default function WorldCanvas() {
             />
           )
         })}
-        {COLLECTIBLES.map(chip => (
+        {chips.map(chip => (
           <Collectible
             key={chip.id}
             data={chip}
