@@ -215,9 +215,11 @@ export function createArcade({ fontFamily, hiScore, onHiScore, startPrompt, calm
     stepIn -= dt
     if (stepIn > 0) return
 
-    // Fewer invaders march faster, and each wave starts quicker than the last.
+    // Fewer invaders march faster, and each wave starts quicker than the last. Squaring the
+    // fraction left makes the speed-up sharpen as the formation thins: half left steps about
+    // twice as often as a full one would suggest, and the last few race.
     const left = invaders.length ? alive.length / invaders.length : 0
-    stepIn = (0.016 + 0.55 * left) * Math.pow(0.88, wave - 1) * (attract ? 1.4 : 1)
+    stepIn = (0.012 + 0.55 * left * left) * Math.pow(0.88, wave - 1) * (attract ? 1.4 : 1)
     frame ^= 1
 
     let minX = Infinity
