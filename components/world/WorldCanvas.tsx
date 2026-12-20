@@ -14,11 +14,11 @@ import SpeechBubble from './SpeechBubble'
 import { WORLD_NODES, COLLECTIBLES, SPEECH_LINES, INTRO_LINE } from './worldConfig'
 import { game } from '@/lib/world/gameState'
 import { feel } from '@/lib/world/feel'
-import Trees from './Trees'
-import Rocks from './Rocks'
+import Monoliths from './Monoliths'
+import Blocks from './Blocks'
 import Fence from './Fence'
-import Hills from './Hills'
-import Landmark from './Landmark'
+import Skyline from './Skyline'
+import Monument from './Monument'
 import Path from './Path'
 import Dust from './Dust'
 import Fireflies from './Fireflies'
@@ -110,14 +110,14 @@ export default function WorldCanvas() {
           shadow-camera-top={22}
           shadow-camera-bottom={-22}
         />
-        <Hills />
+        <Skyline />
         <Floor onFloorClick={handleFloorClick} onFloorDoubleClick={handleFloorDoubleClick} />
         <Path />
         <Fence />
-        <Trees />
-        <Rocks />
+        <Monoliths />
+        <Blocks />
         <Fireflies />
-        <Landmark />
+        <Monument />
         <Character characterRef={characterRef} walkTarget={walkTarget} dashRequest={dashRequest} />
         <CameraRig characterRef={characterRef} />
         <Dust />

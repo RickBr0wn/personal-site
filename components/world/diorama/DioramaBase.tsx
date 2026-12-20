@@ -1,4 +1,7 @@
+import { useLayoutEffect, useRef } from 'react'
+import type { Group } from 'three'
 import { toonGradientMap as gradientMap } from '@/lib/world/toonGradient'
+import { applyStageTheme } from '@/lib/world/stageTheme'
 import { WORLD } from '@/lib/world/palette'
 
 interface DioramaBaseProps {
@@ -23,9 +26,13 @@ export default function DioramaBase({
   children,
 }: DioramaBaseProps) {
   const [width, depth] = platformSize
+  const root = useRef<Group>(null)
+
+  // Re-skin the whole diorama, platform included, in the night-stage style.
+  useLayoutEffect(() => (root.current ? applyStageTheme(root.current) : undefined), [])
 
   return (
-    <group position={position} rotation={[0, rotationY, 0]}>
+    <group ref={root} position={position} rotation={[0, rotationY, 0]}>
       {elevated && (
         <>
           <mesh position={[0, PLATFORM_HEIGHT / 2, 0]} receiveShadow castShadow>

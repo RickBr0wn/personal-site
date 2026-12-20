@@ -58,10 +58,17 @@ export default function Fence() {
     <>
       {SIDES.flatMap((side, si) => [
         ...side.postPositions.map((pos, pi) => (
-          <mesh key={`p-${si}-${pi}`} position={[pos[0], POST_HEIGHT / 2, pos[2]]} castShadow receiveShadow>
-            <cylinderGeometry args={[0.07, 0.09, POST_HEIGHT, 4]} />
-            <meshToonMaterial color={POST_COLOR} gradientMap={gradientMap} />
-          </mesh>
+          <group key={`p-${si}-${pi}`} position={[pos[0], 0, pos[2]]}>
+            <mesh position-y={POST_HEIGHT / 2} castShadow receiveShadow>
+              <boxGeometry args={[0.14, POST_HEIGHT, 0.14]} />
+              <meshToonMaterial color={POST_COLOR} gradientMap={gradientMap} />
+            </mesh>
+            {/* Glowing cap */}
+            <mesh position-y={POST_HEIGHT + 0.03}>
+              <boxGeometry args={[0.16, 0.06, 0.16]} />
+              <meshBasicMaterial color={VOLT_GLOW} toneMapped={false} />
+            </mesh>
+          </group>
         )),
         ...side.railPositions.flatMap((pos, ri) => [
           <mesh

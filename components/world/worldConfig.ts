@@ -139,8 +139,11 @@ export type CollectibleData = {
   position: [number, number, number]
 }
 
-/** How far short of its project a chip sits: just outside the level card's trigger. */
-const CHIP_OFFSET = PROXIMITY_RADIUS + 1
+/**
+ * How far short of its project a chip sits: just inside the level card's trigger,
+ * so walking onto a chip also opens that project's card, with no extra shuffle forward.
+ */
+const CHIP_OFFSET = PROXIMITY_RADIUS - 0.5
 
 // One chip per project, on that project's path, so heading to a project collects its chip on the way in.
 export const COLLECTIBLES: CollectibleData[] = WORLD_NODES.map(node => {
