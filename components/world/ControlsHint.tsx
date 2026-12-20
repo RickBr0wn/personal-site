@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-const STORAGE_KEY = 'rick-controls-hint-seen'
+const STORAGE_KEY = 'rick-controls-hint-seen-v2'
 
 export default function ControlsHint() {
   const [visible, setVisible] = useState(false)
@@ -50,7 +50,7 @@ export default function ControlsHint() {
         animation: 'hintIn 0.4s ease',
       }}
     >
-      WASD to move · click to walk · reach a beacon to open a level
+      WASD to move · Space to dash · click to walk, double-click to dash
       <style>{`
         @keyframes hintIn {
           from { opacity: 0; transform: translateX(-50%) translateY(6px); }

@@ -2,7 +2,7 @@
 
 import { useRef, useState, useCallback, useEffect, Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { Preload, KeyboardControls, Sparkles, useGLTF } from '@react-three/drei'
+import { Preload, KeyboardControls, useGLTF } from '@react-three/drei'
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import type { Group } from 'three'
@@ -18,6 +18,8 @@ import Fence from './Fence'
 import Hills from './Hills'
 import Landmark from './Landmark'
 import Path from './Path'
+import Dust from './Dust'
+import Fireflies from './Fireflies'
 import { DIORAMAS } from './diorama'
 import { WORLD } from '@/lib/world/palette'
 
@@ -28,6 +30,7 @@ const keyMap = [
   { name: 'back', keys: ['ArrowDown', 'KeyS'] },
   { name: 'left', keys: ['ArrowLeft', 'KeyA'] },
   { name: 'right', keys: ['ArrowRight', 'KeyD'] },
+  { name: 'dash', keys: ['Space', 'ShiftLeft', 'ShiftRight'] },
 ]
 
 const shuffled = [...SPEECH_LINES].sort(() => Math.random() - 0.5)
@@ -35,6 +38,7 @@ const shuffled = [...SPEECH_LINES].sort(() => Math.random() - 0.5)
 export default function WorldCanvas() {
   const characterRef = useRef<Group>(null)
   const walkTarget = useRef<THREE.Vector3 | null>(null)
+  const dashRequest = useRef(false)
   const [activeSpeechLine, setActiveSpeechLine] = useState<string | null>(null)
   const speechQueue = useRef<string[]>(shuffled)
   const speechIndex = useRef(0)
@@ -45,6 +49,12 @@ export default function WorldCanvas() {
 
   const handleFloorClick = (point: THREE.Vector3) => {
     walkTarget.current = new THREE.Vector3(point.x, 0, point.z)
+  }
+
+  // Double-click (or double-tap) dashes toward the clicked point.
+  const handleFloorDoubleClick = (point: THREE.Vector3) => {
+    walkTarget.current = new THREE.Vector3(point.x, 0, point.z)
+    dashRequest.current = true
   }
 
   const handleWalkTo = (pos: THREE.Vector3) => {
@@ -97,17 +107,18 @@ export default function WorldCanvas() {
           shadow-camera-bottom={-22}
         />
         <Hills />
-        <Floor onFloorClick={handleFloorClick} />
+        <Floor onFloorClick={handleFloorClick} onFloorDoubleClick={handleFloorDoubleClick} />
         <Path />
         <Fence />
         <Trees />
         <Rocks />
-        <Sparkles count={140} scale={[40, 6, 40]} position={[0, 3, 0]} size={2.5} speed={0.35} opacity={0.6} color={WORLD.volt} />
+        <Fireflies />
         <Landmark />
         <Suspense fallback={null}>
-          <Character characterRef={characterRef} walkTarget={walkTarget} />
+          <Character characterRef={characterRef} walkTarget={walkTarget} dashRequest={dashRequest} />
         </Suspense>
         <CameraRig characterRef={characterRef} />
+        <Dust />
         {WORLD_NODES.map(node => {
           const Diorama = DIORAMAS[node.id]
           return (
