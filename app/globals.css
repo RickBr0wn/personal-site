@@ -8,12 +8,25 @@
   }
 
   body {
-    @apply bg-zinc-950 text-zinc-100 antialiased;
+    @apply bg-ink text-bone antialiased;
+  }
+
+  ::selection {
+    @apply bg-volt text-ink;
   }
 }
 
 /* Title screen */
 @layer components {
+  /* Faint lime grid behind the content pages, echoing the world floor. Fades out toward the bottom. */
+  .site-grid {
+    background-image:
+      linear-gradient(to bottom, transparent, theme('colors.ink') 70%),
+      linear-gradient(rgba(212, 255, 58, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(212, 255, 58, 0.045) 1px, transparent 1px);
+    background-size: 100% 100%, 48px 48px, 48px 48px;
+  }
+
   .title-outline {
     color: transparent;
     -webkit-text-stroke: 2px theme('colors.volt');
