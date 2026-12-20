@@ -127,3 +127,41 @@
     animation: none;
   }
 }
+
+/*
+ * Page wipe (see components/site/PageWipe.tsx). The new page is revealed behind a slanted
+ * edge that sweeps from right to left, while the old page drifts left and darkens beneath it.
+ * The polygon's right-hand points sit off screen and never move; only the left edge travels.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 620ms;
+  animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  animation-name: wipe-out;
+}
+
+::view-transition-new(root) {
+  animation-name: wipe-in;
+}
+
+@keyframes wipe-in {
+  from { clip-path: polygon(130% 0, 130% 0, 130% 100%, 100% 100%); }
+  to { clip-path: polygon(0 0, 130% 0, 130% 100%, -30% 100%); }
+}
+
+@keyframes wipe-out {
+  from { transform: translateX(0); filter: brightness(1); }
+  to { transform: translateX(-12%); filter: brightness(0.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}

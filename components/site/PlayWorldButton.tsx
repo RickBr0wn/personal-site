@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { usePageWipe } from '@/components/site/PageWipe'
 import { useWorldMode } from '@/context/WorldModeContext'
 
 interface PlayWorldButtonProps {
@@ -9,14 +9,13 @@ interface PlayWorldButtonProps {
 
 /** Drops the visitor straight into the 3D world from any page. Hidden with reduced motion, like the title menu. */
 export default function PlayWorldButton({ compact = false }: PlayWorldButtonProps) {
-  const router = useRouter()
+  const navigate = usePageWipe()
   const { is3D, toggle, motionReduced } = useWorldMode()
 
   if (motionReduced) return null
 
   const play = () => {
-    if (!is3D) toggle()
-    router.push('/')
+    navigate('/', is3D ? undefined : toggle)
   }
 
   if (compact) {

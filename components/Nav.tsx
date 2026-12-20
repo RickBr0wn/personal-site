@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { WipeLink } from '@/components/site/PageWipe'
 import { usePathname } from 'next/navigation'
 import PlayWorldButton from '@/components/site/PlayWorldButton'
 
@@ -15,22 +15,22 @@ export default function Nav() {
   return (
     <header className="sticky top-0 z-40 bg-ink/85 backdrop-blur-md border-b border-bone/10">
       <nav className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between font-mono text-[11px] tracking-[0.25em] uppercase">
-        <Link href="/" className="whitespace-nowrap text-bone/70 hover:text-bone transition-colors">
+        <WipeLink href="/" className="whitespace-nowrap text-bone/70 hover:text-bone transition-colors">
           <span className="text-volt">RB</span>
           <span className="hidden sm:inline"> / Richard Brown</span>
-        </Link>
+        </WipeLink>
         <div className="flex items-center gap-5 sm:gap-7">
           {links.map(({ href, label }) => {
             const active = pathname === href
             return (
-              <Link
+              <WipeLink
                 key={href}
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={`transition-colors ${active ? 'text-volt' : 'text-bone/55 hover:text-bone'}`}
               >
                 {label}
-              </Link>
+              </WipeLink>
             )
           })}
           <PlayWorldButton compact />
