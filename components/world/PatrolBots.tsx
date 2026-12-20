@@ -1,11 +1,12 @@
 'use client'
 
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Outlines } from '@react-three/drei'
 import * as THREE from 'three'
 import type { Group, Mesh, MeshBasicMaterial } from 'three'
-import { OBSTACLES } from './worldConfig'
+import { OBSTACLES, BOT_REPLIES } from './worldConfig'
+import SpeechBubble from './SpeechBubble'
 import { feel, playerCommands, addTrauma, damp } from '@/lib/world/feel'
 import { game } from '@/lib/world/gameState'
 import { WORLD } from '@/lib/world/palette'
@@ -28,6 +29,9 @@ const STUN_TIME = 1.4 // after a catch, the bot backs off and dozes
 const GRACE_TIME = 1.6 // the player can't be caught again for this long
 const HOVER_Y = 0.9
 const ALERT_TIME = 0.35 // the "spotted you" hop before a chase starts
+const REPLY_DELAY = 0.7 // a beat after the player's cry, so it reads as an answer
+const REPLY_TIME = 2.2
+const BOT_ACCENT = 'rgba(255, 150, 70, 0.75)' // matches the alert eye
 
 /** Homes sit in open ground, well clear of the centre, the projects and each other. */
 // One per quarter of the stage, each at least 7.5 from every project so patrols stay out of level triggers.
@@ -47,16 +51,16 @@ interface PatrolBotsProps {
   characterRef: React.RefObject<Group | null>
   /** A bot caught the player. `respawned` is true when that used the last life. */
   onCaught: (respawned: boolean) => void
-  /** A bot has just spotted the player and is about to give chase. */
-  onSpotted: () => void
+  /** A bot has just spotted the player. Returns true if the player cried for help, so the bot answers. */
+  onSpotted: () => boolean
 }
 
 export default function PatrolBots({ characterRef, onCaught, onSpotted }: PatrolBotsProps) {
   return (
     <>
-      {HOMES.map((home, i) => (
-        <PatrolBot key={i} home={home} seed={i * 2.3} characterRef={characterRef} onCaught={onCaught} onSpotted={onSpotted} />
-      ))}
+        {HOMES.map((home, i) => (
+          <PatrolBot key={i} home={home} seed={i * 2.3} characterRef={characterRef} onCaught={onCaught} onSpotted={onSpotted} />
+        ))}
     </>
   )
 }
@@ -74,6 +78,13 @@ function PatrolBot({ home, seed, characterRef, onCaught, onSpotted }: PatrolBotP
   const body = useRef<Group>(null)
   const eyeMat = useRef<MeshBasicMaterial>(null)
   const shadow = useRef<Mesh>(null)
+  const [reply, setReply] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!reply) return
+    const id = setTimeout(() => setReply(null), REPLY_TIME * 1000)
+    return () => clearTimeout(id)
+  }, [reply])
   const s = useMemo(
     () => ({
       pos: home.clone(),
@@ -84,6 +95,7 @@ function PatrolBot({ home, seed, characterRef, onCaught, onSpotted }: PatrolBotP
       heading: 0,
       alertness: 0, // 0 calm .. 1 chasing, smoothed for the eye colour
       hop: 0,
+      replyAt: null as number | null, // clock time to answer a cry, if one is due
     }),
     [home, seed],
   )
@@ -109,7 +121,7 @@ function PatrolBot({ home, seed, characterRef, onCaught, onSpotted }: PatrolBotP
           s.mode = 'alert'
           s.timer = ALERT_TIME
           s.hop = 1
-          onSpotted()
+          if (onSpotted()) s.replyAt = t + REPLY_DELAY
         } else if (s.timer <= 0) {
           // Drift to a new spot near home every few seconds.
           const a = Math.random() * Math.PI * 2
@@ -133,6 +145,12 @@ function PatrolBot({ home, seed, characterRef, onCaught, onSpotted }: PatrolBotP
       case 'stunned':
         if (s.timer <= 0) s.mode = 'return'
         break
+    }
+
+    // Answer the cry. setState runs once per reply, not every frame.
+    if (s.replyAt !== null && t >= s.replyAt) {
+      s.replyAt = null
+      setReply(BOT_REPLIES[Math.floor(Math.random() * BOT_REPLIES.length)])
     }
 
     // 2. Steer.
@@ -204,6 +222,7 @@ function PatrolBot({ home, seed, characterRef, onCaught, onSpotted }: PatrolBotP
   })
 
   return (
+    <>
     <group ref={root} position={[home.x, 0, home.z]}>
       {/* Soft contact shadow, so it reads as hovering rather than floating anywhere. */}
       <mesh ref={shadow} rotation-x={-Math.PI / 2} position-y={0.02}>
@@ -236,5 +255,8 @@ function PatrolBot({ home, seed, characterRef, onCaught, onSpotted }: PatrolBotP
         ))}
       </group>
     </group>
+    {/* A sibling, not a child: the bubble copies the bot's world position itself. */}
+    {reply && <SpeechBubble targetRef={root} line={reply} height={2.2} accent={BOT_ACCENT} minWidth={140} />}
+    </>
   )
 }

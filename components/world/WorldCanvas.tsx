@@ -92,14 +92,16 @@ export default function WorldCanvas() {
 
   // A shout for help when a bot gives chase. Never cuts off a line that tells the
   // player something, and at most one every few seconds so a crowd can't spam it.
+  // Returns whether the cry was shown, so the bot that heard it can answer.
   const handleSpotted = useCallback(() => {
     const now = performance.now()
-    if (now < infoUntil.current || now - lastCry.current < CRY_COOLDOWN_MS) return
-    if (game.get().collected.length === CHIP_COUNT) return
+    if (now < infoUntil.current || now - lastCry.current < CRY_COOLDOWN_MS) return false
+    if (game.get().collected.length === CHIP_COUNT) return false
     lastCry.current = now
     if (speechTimeout.current) clearTimeout(speechTimeout.current)
     setActiveSpeechLine(HELP_LINES[Math.floor(Math.random() * HELP_LINES.length)])
     speechTimeout.current = setTimeout(() => setActiveSpeechLine(null), 1800)
+    return true
   }, [])
 
   // Explain the bots on the first catch, and say where you've gone on a respawn.
@@ -180,7 +182,7 @@ export default function WorldCanvas() {
           />
         ))}
         {activeSpeechLine && (
-          <SpeechBubble characterRef={characterRef} line={activeSpeechLine} />
+          <SpeechBubble targetRef={characterRef} line={activeSpeechLine} />
         )}
         {effects && (
           <EffectComposer>
