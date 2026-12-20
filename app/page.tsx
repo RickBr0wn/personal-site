@@ -22,6 +22,14 @@ const WorldCanvas = dynamic(() => import('@/components/world/WorldCanvas'), {
 
 const STACK = ['Unity', 'C#', 'TypeScript', 'three.js', 'Swift']
 const HI_SCORE_KEY = 'rick-title-hiscore'
+
+// The title's .kin-slam entry (globals.css), scaled down for menu labels. It ends on the
+// selected label's translate-x-2 (0.5rem) so there's no jump when the animation lets go.
+const MENU_SLAM: Keyframe[] = [
+  { opacity: 0, transform: 'translateX(-3rem) skewX(-14deg)' },
+  { opacity: 1, transform: 'translateX(0.85rem) skewX(4deg)', offset: 0.6 },
+  { opacity: 1, transform: 'translateX(0.5rem) skewX(0)' },
+]
 const pad = (n: number) => String(n).padStart(6, '0')
 
 type MenuItem = { label: string; hint: string; action: () => void }
@@ -38,6 +46,19 @@ export default function Home() {
   const hiScore = useRef(0)
   const [selected, setSelected] = useState(0)
   const [stackIndex, setStackIndex] = useState(0)
+
+  // Mousing onto a menu item replays the title slam on its label. Only the label moves, so the
+  // button under the cursor stays put and the hover can't flicker. A replay already running is
+  // left to finish.
+  const slamLabel = useCallback(
+    (button: HTMLElement) => {
+      if (motionReduced) return
+      const label = button.querySelector<HTMLElement>('[data-slam]')
+      if (!label || label.getAnimations().some(a => a.playState === 'running')) return
+      label.animate(MENU_SLAM, { duration: 550, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' })
+    },
+    [motionReduced],
+  )
 
   // Memoised so the menu's key listener below isn't torn down and re-added on every render.
   const items: MenuItem[] = useMemo(
@@ -209,7 +230,10 @@ export default function Home() {
                 return (
                   <button
                     key={item.label}
-                    onMouseEnter={() => setSelected(i)}
+                    onMouseEnter={e => {
+                      setSelected(i)
+                      slamLabel(e.currentTarget)
+                    }}
                     onFocus={() => setSelected(i)}
                     onClick={item.action}
                     className="kin-in group flex items-baseline gap-4 py-1 outline-none"
@@ -222,6 +246,7 @@ export default function Home() {
                       ▶
                     </span>
                     <span
+                      data-slam
                       className={`font-display uppercase text-[clamp(1.75rem,4.6vh,2.5rem)] leading-[1.15] tracking-wide transition-all duration-150 ${
                         active ? 'text-volt translate-x-2' : 'text-bone/50'
                       }`}
