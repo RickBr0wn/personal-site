@@ -23,12 +23,13 @@ const WorldCanvas = dynamic(() => import('@/components/world/WorldCanvas'), {
 const STACK = ['Unity', 'C#', 'TypeScript', 'three.js', 'Swift']
 const HI_SCORE_KEY = 'rick-title-hiscore'
 
-// The title's .kin-slam entry (globals.css), scaled down for menu labels. It ends on the
-// selected label's translate-x-2 (0.5rem) so there's no jump when the animation lets go.
-const MENU_SLAM: Keyframe[] = [
-  { opacity: 0, transform: 'translateX(-3rem) skewX(-14deg)' },
-  { opacity: 1, transform: 'translateX(0.85rem) skewX(4deg)', offset: 0.6 },
-  { opacity: 1, transform: 'translateX(0.5rem) skewX(0)' },
+// A quick kick in the style of the title's .kin-slam (globals.css): the label stays visible,
+// leans forward past its spot, rebounds and settles on the selected translate-x-2 (0.5rem).
+const MENU_KICK: Keyframe[] = [
+  { transform: 'translateX(0) skewX(0)' },
+  { transform: 'translateX(1.1rem) skewX(-8deg)', offset: 0.4 },
+  { transform: 'translateX(0.3rem) skewX(3deg)', offset: 0.75 },
+  { transform: 'translateX(0.5rem) skewX(0)' },
 ]
 const pad = (n: number) => String(n).padStart(6, '0')
 
@@ -47,7 +48,7 @@ export default function Home() {
   const [selected, setSelected] = useState(0)
   const [stackIndex, setStackIndex] = useState(0)
 
-  // Mousing onto a menu item replays the title slam on its label. Only the label moves, so the
+  // Mousing onto a menu item kicks its label. Only the label moves, so the
   // button under the cursor stays put and the hover can't flicker. A replay already running is
   // left to finish.
   const slamLabel = useCallback(
@@ -55,7 +56,7 @@ export default function Home() {
       if (motionReduced) return
       const label = button.querySelector<HTMLElement>('[data-slam]')
       if (!label || label.getAnimations().some(a => a.playState === 'running')) return
-      label.animate(MENU_SLAM, { duration: 550, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' })
+      label.animate(MENU_KICK, { duration: 260, easing: 'ease-out' })
     },
     [motionReduced],
   )
