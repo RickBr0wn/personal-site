@@ -59,7 +59,8 @@ function FoodBowl() {
 
 function Blob() {
   return (
-    <group position={[-0.2, 0, -0.2]}>
+    // Nurchi's mascot keeps its own colours through the stage re-skin.
+    <group position={[-0.2, 0, -0.2]} userData={{ keepColour: true }}>
       <mesh position={[0, 0.24, 0]} scale={[1, 0.85, 1]} castShadow receiveShadow>
         <sphereGeometry args={[0.3, 12, 10]} />
         <meshToonMaterial color={BODY_COLOR} gradientMap={gradientMap} />

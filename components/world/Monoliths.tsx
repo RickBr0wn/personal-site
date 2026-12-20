@@ -1,56 +1,48 @@
 import { toonGradientMap as gradientMap } from '@/lib/world/toonGradient'
 import { Edges } from '@react-three/drei'
-import { WORLD } from '@/lib/world/palette'
+import { WORLD, VOLT_GLOW } from '@/lib/world/palette'
 
 function rand(seed: number) {
   return (((Math.sin(seed * 127.1 + 311.7) * 43758.5453) % 1) + 1) % 1
 }
 
-const CANOPY_COLORS = [WORLD.scenery, WORLD.sceneryAlt]
-const TRUNK_COLOR = WORLD.silhouette
+const COLORS = [WORLD.scenery, WORLD.sceneryAlt]
+const COUNT = 44
 
-const TREE_COUNT = 44
-
-const TREES = Array.from({ length: TREE_COUNT }, (_, i) => {
-  const angle = (i / TREE_COUNT) * Math.PI * 2 + rand(i * 3) * 0.5
+// A loose ring of dark slabs around the stage, standing where the old forest was.
+const MONOLITHS = Array.from({ length: COUNT }, (_, i) => {
+  const angle = (i / COUNT) * Math.PI * 2 + rand(i * 3) * 0.5
   const radius = 22 + rand(i * 7) * 14
-  const scale = 0.75 + rand(i * 11) * 0.7
-  const rotY = rand(i * 13) * Math.PI * 2
-  const color = CANOPY_COLORS[i % CANOPY_COLORS.length]
+  const height = 1.4 + rand(i * 11) * 3.4
+  const width = 0.45 + rand(i * 17) * 0.6
+  const depth = 0.35 + rand(i * 19) * 0.5
   return {
-    position: [Math.cos(angle) * radius, 0, Math.sin(angle) * radius] as [number, number, number],
-    scale,
-    rotY,
-    color,
+    position: [Math.cos(angle) * radius, height / 2, Math.sin(angle) * radius] as [number, number, number],
+    size: [width, height, depth] as [number, number, number],
+    rotY: rand(i * 13) * Math.PI * 2,
+    color: COLORS[i % COLORS.length],
+    // Roughly one in four carries a glowing cap, so the ring has some rhythm.
+    lit: rand(i * 23) > 0.74,
   }
 })
 
-function Tree({ position, scale, rotY, color }: (typeof TREES)[0]) {
-  return (
-    <group position={position} scale={scale} rotation={[0, rotY, 0]}>
-      <mesh position={[0, 0.4, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.1, 0.15, 0.8, 5]} />
-        <meshToonMaterial color={TRUNK_COLOR} gradientMap={gradientMap} />
-      </mesh>
-      <mesh position={[0, 1.25, 0]} castShadow>
-        <coneGeometry args={[0.65, 1.1, 5]} />
-        <meshToonMaterial color={color} gradientMap={gradientMap} />
-        <Edges color={WORLD.edge} threshold={20} />
-      </mesh>
-      <mesh position={[0, 1.95, 0]} castShadow>
-        <coneGeometry args={[0.45, 0.95, 5]} />
-        <meshToonMaterial color={color} gradientMap={gradientMap} />
-        <Edges color={WORLD.edge} threshold={20} />
-      </mesh>
-    </group>
-  )
-}
-
-export default function Trees() {
+export default function Monoliths() {
   return (
     <>
-      {TREES.map((tree, i) => (
-        <Tree key={i} {...tree} />
+      {MONOLITHS.map(({ position, size, rotY, color, lit }, i) => (
+        <group key={i} position={position} rotation={[0, rotY, 0]}>
+          <mesh castShadow receiveShadow>
+            <boxGeometry args={size} />
+            <meshToonMaterial color={color} gradientMap={gradientMap} />
+            <Edges color={WORLD.edge} />
+          </mesh>
+          {lit && (
+            <mesh position={[0, size[1] / 2 + 0.03, 0]}>
+              <boxGeometry args={[size[0] * 1.02, 0.06, size[2] * 1.02]} />
+              <meshBasicMaterial color={VOLT_GLOW} toneMapped={false} />
+            </mesh>
+          )}
+        </group>
       ))}
     </>
   )
