@@ -151,16 +151,20 @@ export const COLLECTIBLES: CollectibleData[] = [
   { id: 'c8', position: [-16, 0, 9] },
 ]
 
-/** One line per collectible, in the same order as COLLECTIBLES. */
+/**
+ * Said in pickup order, whichever chip it is, so they read as a story from the
+ * first chip onwards. The last chip shows the completion banner instead, so
+ * there is one line fewer than there are chips. Keep them factual and short:
+ * the bubble is about 220px wide.
+ */
 export const SPEECH_LINES = [
-  'Unity and C# for games. TypeScript and three.js when it runs in a browser.',
-  'Games first. Web and iOS apps when something needs building.',
-  'Based in South East England.',
-  "TypeScript is my daily driver. Swift when I'm on Apple platforms.",
-  'I made a Unity game once. Then another. Then a few more.',
-  'I also make pottery. Keeps me sane.',
-  'Open source contributor. Small PRs, real impact.',
-  'Drop me a line: info@rickbrown.co.uk',
+  "A data chip. There are seven more, and each one tells you something about me.",
+  "I'm Richard. Self-taught, based in the South East of England.",
+  'Gamer all my life. Now I make them: Unity and C#, three.js for the browser.',
+  "This whole world is React and three.js. You're walking around my portfolio.",
+  'Swift when it lives on Apple kit: a Mac menu bar app and a virtual pet so far.',
+  'Away from the keyboard I throw pots. That is where Thrown came from.',
+  'I have fixes merged into the p5.js Web Editor. One for Nmap is in review.',
 ]
 
 /** Two-digit level number, shared by the world's level cards and the projects page. */

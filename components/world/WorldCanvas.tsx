@@ -128,12 +128,13 @@ export default function WorldCanvas() {
             />
           )
         })}
-        {COLLECTIBLES.map((chip, i) => (
+        {COLLECTIBLES.map(chip => (
           <Collectible
             key={chip.id}
             data={chip}
             characterRef={characterRef}
-            onCollect={() => showLine(SPEECH_LINES[i])}
+            // collect() has already run, so the count is this chip's place in the pickup order.
+            onCollect={() => showLine(SPEECH_LINES[game.get().collected.length - 1] ?? '')}
           />
         ))}
         {activeSpeechLine && (
