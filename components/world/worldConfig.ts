@@ -243,6 +243,16 @@ export const FIRST_CATCH_LINE = 'Ow! Patrol bots. They are slower than me: walk 
 /** Shouted, one at random, when a patrol bot starts chasing. Keep them tiny. */
 export const HELP_LINES = ['Help!', 'Help! Bot!', 'Somebody help!', 'Eek! Help!', 'Not again! Help!', 'Leave me alone!']
 
+/** A patrol bot's answer to a cry for help, one at random. Friendly menace, never nasty. */
+export const BOT_REPLIES = [
+  'Halt! Data inspection.',
+  'No help here. Only hugs.',
+  'Beep. I just want to say hi!',
+  'Help is not in my programming.',
+  'Come back! I am friendly. Mostly.',
+  'Those chips look heavy. Let me hold them.',
+]
+
 /** Said when the last life goes and the player is sent back to the centre. */
 export const RESPAWN_LINE = 'Rebooted at the centre. Lives topped up, and I kept my chips.'
 

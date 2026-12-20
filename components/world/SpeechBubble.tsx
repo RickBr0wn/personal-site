@@ -6,28 +6,40 @@ import * as THREE from 'three'
 import type { Group } from 'three'
 
 interface SpeechBubbleProps {
-  characterRef: React.RefObject<Group | null>
+  /** The object the bubble floats above: the player, or a patrol bot. */
+  targetRef: React.RefObject<Group | null>
   line: string
+  /** Height above the target's feet. */
+  height?: number
+  /** Border colour, so it's clear who is talking. */
+  accent?: string
+  minWidth?: number
 }
 
-export default function SpeechBubble({ characterRef, line }: SpeechBubbleProps) {
+export default function SpeechBubble({
+  targetRef,
+  line,
+  height = 3,
+  accent = 'rgba(212, 255, 58, 0.6)',
+  minWidth = 180,
+}: SpeechBubbleProps) {
   const groupRef = useRef<THREE.Group>(null)
 
   useFrame(() => {
-    if (!characterRef.current || !groupRef.current) return
-    groupRef.current.position.copy(characterRef.current.position)
+    if (!targetRef.current || !groupRef.current) return
+    groupRef.current.position.copy(targetRef.current.position)
   })
 
   return (
     <group ref={groupRef}>
-      <Html position={[0, 3, 0]} center zIndexRange={[20, 0]} portal={htmlPortal}>
+      <Html position={[0, height, 0]} center zIndexRange={[20, 0]} portal={htmlPortal}>
         <div style={{ position: 'relative', pointerEvents: 'none' }}>
           <div
             style={{
-              minWidth: '180px',
+              minWidth: `${minWidth}px`,
               maxWidth: '220px',
               background: 'rgba(11, 11, 13, 0.92)',
-              border: '1px solid rgba(212, 255, 58, 0.6)',
+              border: `1px solid ${accent}`,
               padding: '10px 14px',
               boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
               animation: 'speechFadeIn 0.25s ease',
@@ -43,7 +55,7 @@ export default function SpeechBubble({ characterRef, line }: SpeechBubbleProps) 
               height: 0,
               borderLeft: '9px solid transparent',
               borderRight: '9px solid transparent',
-              borderTop: '9px solid rgba(212, 255, 58, 0.6)',
+              borderTop: `9px solid ${accent}`,
             }} />
             <div style={{
               position: 'absolute',
