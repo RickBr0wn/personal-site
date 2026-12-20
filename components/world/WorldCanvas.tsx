@@ -11,7 +11,7 @@ import Character from './Character'
 import CameraRig from './CameraRig'
 import Collectible from './Collectible'
 import SpeechBubble from './SpeechBubble'
-import { WORLD_NODES, CHIP_COUNT, scatterChips, SPEECH_LINES, INTRO_LINE, FIRST_CATCH_LINE, RESPAWN_LINE } from './worldConfig'
+import { WORLD_NODES, CHIP_COUNT, scatterChips, SPEECH_LINES, INTRO_LINE, FIRST_CATCH_LINE, RESPAWN_LINE, HELP_LINES } from './worldConfig'
 import { game } from '@/lib/world/gameState'
 import { feel, playerCommands } from '@/lib/world/feel'
 import Monoliths from './Monoliths'
@@ -34,6 +34,8 @@ const keyMap = [
   // Not Shift: it fires on screenshot shortcuts like Cmd+Shift+4.
   { name: 'dash', keys: ['Space'] },
 ]
+
+const CRY_COOLDOWN_MS = 5000
 
 export default function WorldCanvas() {
   const characterRef = useRef<Group>(null)
@@ -72,6 +74,10 @@ export default function WorldCanvas() {
     }
   }, [])
 
+  // When the current informative line ends, and when the player last cried for help.
+  const infoUntil = useRef(0)
+  const lastCry = useRef(-Infinity)
+
   const showLine = useCallback((line: string, durationMs = 4500) => {
     if (speechTimeout.current) clearTimeout(speechTimeout.current)
     // The final chip triggers the completion banner instead, which would sit on top of a bubble.
@@ -81,6 +87,19 @@ export default function WorldCanvas() {
     }
     setActiveSpeechLine(line)
     speechTimeout.current = setTimeout(() => setActiveSpeechLine(null), durationMs)
+    infoUntil.current = performance.now() + durationMs
+  }, [])
+
+  // A shout for help when a bot gives chase. Never cuts off a line that tells the
+  // player something, and at most one every few seconds so a crowd can't spam it.
+  const handleSpotted = useCallback(() => {
+    const now = performance.now()
+    if (now < infoUntil.current || now - lastCry.current < CRY_COOLDOWN_MS) return
+    if (game.get().collected.length === CHIP_COUNT) return
+    lastCry.current = now
+    if (speechTimeout.current) clearTimeout(speechTimeout.current)
+    setActiveSpeechLine(HELP_LINES[Math.floor(Math.random() * HELP_LINES.length)])
+    speechTimeout.current = setTimeout(() => setActiveSpeechLine(null), 1800)
   }, [])
 
   // Explain the bots on the first catch, and say where you've gone on a respawn.
@@ -138,7 +157,7 @@ export default function WorldCanvas() {
         <Monument />
         <Character characterRef={characterRef} walkTarget={walkTarget} dashRequest={dashRequest} />
         <CameraRig characterRef={characterRef} />
-        <PatrolBots characterRef={characterRef} onCaught={handleCaught} />
+        <PatrolBots characterRef={characterRef} onCaught={handleCaught} onSpotted={handleSpotted} />
         <Dust />
         {WORLD_NODES.map(node => {
           const Diorama = DIORAMAS[node.id]
