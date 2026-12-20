@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState, useSyncExternalStore, ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore, ReactNode } from 'react'
 
 type WorldModeContextType = {
   is3D: boolean
@@ -39,14 +39,15 @@ export function WorldModeProvider({ children }: { children: ReactNode }) {
     if (localStorage.getItem('rick-world-mode') === '3d') setIs3D(true)
   }, [])
 
-  const toggle = () => {
+  // Stable between renders, so consumers can list it as a dependency.
+  const toggle = useCallback(() => {
     if (motionReduced) return
     setIs3D(prev => {
       const next = !prev
       localStorage.setItem('rick-world-mode', next ? '3d' : 'flat')
       return next
     })
-  }
+  }, [motionReduced])
 
   return (
     <WorldModeContext.Provider value={{ is3D, toggle, motionReduced }}>

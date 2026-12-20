@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { useWorldMode } from '@/context/WorldModeContext'
@@ -39,16 +39,20 @@ export default function Home() {
   const [selected, setSelected] = useState(0)
   const [stackIndex, setStackIndex] = useState(0)
 
-  const items: MenuItem[] = [
-    ...(motionReduced ? [] : [{ label: 'Play', hint: 'Walk the world', action: toggle }]),
-    { label: 'Projects', hint: 'Level select', action: () => router.push('/dev') },
-    { label: 'About', hint: 'Player profile', action: () => router.push('/about') },
-    {
-      label: 'GitHub',
-      hint: 'Source code',
-      action: () => window.open('https://github.com/RickBr0wn', '_blank', 'noopener,noreferrer'),
-    },
-  ]
+  // Memoised so the menu's key listener below isn't torn down and re-added on every render.
+  const items: MenuItem[] = useMemo(
+    () => [
+      ...(motionReduced ? [] : [{ label: 'Play', hint: 'Walk the world', action: toggle }]),
+      { label: 'Projects', hint: 'Level select', action: () => router.push('/dev') },
+      { label: 'About', hint: 'Player profile', action: () => router.push('/about') },
+      {
+        label: 'GitHub',
+        hint: 'Source code',
+        action: () => window.open('https://github.com/RickBr0wn', '_blank', 'noopener,noreferrer'),
+      },
+    ],
+    [motionReduced, toggle, router],
+  )
 
   const shake = useCallback((strength: number) => {
     const s = strength
