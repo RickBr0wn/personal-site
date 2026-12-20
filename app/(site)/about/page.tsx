@@ -5,12 +5,12 @@ import SectionLabel from '@/components/site/SectionLabel'
 
 export const metadata: Metadata = {
   title: 'About | Rick Brown',
-  description: 'Rick Brown is a self-taught game dev in the South East of England, working in Unity, C#, TypeScript and Swift.',
+  description: 'Rick Brown is a self-taught developer in the South East of England who makes games and apps in Unity, C#, TypeScript and Swift.',
 }
 
 // Character-sheet stats. Keep these factual: they read as claims.
 const STATS: { label: string; value: string }[] = [
-  { label: 'Class', value: 'Game dev' },
+  { label: 'Makes', value: 'Games · Apps · Pots' },
   { label: 'Base', value: 'South East, UK' },
   { label: 'Main', value: 'Unity · C#' },
   { label: 'Off-hand', value: 'TypeScript · three.js · Swift' },

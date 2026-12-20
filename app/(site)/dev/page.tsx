@@ -13,7 +13,7 @@ const LOADOUT = [
   'Node.js', 'PostgreSQL', 'MongoDB', 'Swift', 'SwiftUI', 'AppKit',
 ]
 
-// Games lead: the site is for a game dev, so that's what visitors see first.
+// Games lead: they're the work Rick most wants seen, so visitors meet them first.
 const GROUPS: { label: string; kinds: string[] }[] = [
   { label: 'Games', kinds: ['Game'] },
   { label: 'Web', kinds: ['Web'] },
