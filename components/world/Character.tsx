@@ -1,13 +1,14 @@
 'use client'
 
-import { useRef, useEffect, useMemo } from 'react'
+import { useRef, useEffect } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useGLTF, useAnimations, useKeyboardControls } from '@react-three/drei'
+import { useKeyboardControls } from '@react-three/drei'
 import * as THREE from 'three'
 import type { Group } from 'three'
 import { usePlayerControls, type Controls } from './usePlayerControls'
 import { FENCE_HALF } from './Fence'
 import { feel, addTrauma, emitDust, damp } from '@/lib/world/feel'
+import Avatar, { createPose } from './Avatar'
 
 // Movement tuning. Speeds are world units per second; rates are per-second
 // smoothing constants fed to damp(), so the feel is the same at any frame rate.
@@ -19,7 +20,7 @@ const DASH_SPEED = 15
 const DASH_TIME = 0.18
 const DASH_COOLDOWN = 0.7
 const ARRIVE_RADIUS = 0.25
-const WALK_CLIP_SPEED = 4 // ground speed at which the walk clip's feet don't slide
+const STRIDE_RATE = 4.5 // stride phase (radians) per world unit travelled
 const BOUNDARY = FENCE_HALF - 0.4
 
 interface CharacterProps {
@@ -38,28 +39,8 @@ function angleDelta(from: number, to: number) {
   return Math.atan2(Math.sin(to - from), Math.cos(to - from))
 }
 
-const gradientMap = (() => {
-  const map = new THREE.DataTexture(new Uint8Array([60, 160]), 2, 1)
-  map.needsUpdate = true
-  return map
-})()
-
 export default function Character({ characterRef, walkTarget, dashRequest }: CharacterProps) {
-  const { scene, animations } = useGLTF('/character.glb')
-
-  const strippedAnimations = useMemo(() =>
-    animations.map(clip => {
-      const cloned = clip.clone()
-      cloned.tracks = cloned.tracks.filter(
-        track => !(track.name.toLowerCase().includes('hips') && track.name.endsWith('.position'))
-      )
-      return cloned
-    }),
-    [animations]
-  )
-
-  const { actions } = useAnimations(strippedAnimations, characterRef)
-  const isWalking = useRef(false)
+  const pose = useRef(createPose()).current
   const controls = usePlayerControls()
   const leanRef = useRef<Group>(null)
   const m = useRef({
@@ -74,10 +55,6 @@ export default function Character({ characterRef, walkTarget, dashRequest }: Cha
     wasFast: false,
   }).current
 
-  useEffect(() => {
-    if (actions.idle) actions.idle.reset().fadeIn(0.3).play()
-  }, [actions])
-
   // Subscribe to the dash key directly rather than reading it from render state:
   // a quick tap can press and release between two frames and would be missed.
   const [subscribeKeys] = useKeyboardControls<Controls>()
@@ -85,23 +62,6 @@ export default function Character({ characterRef, walkTarget, dashRequest }: Cha
     () => subscribeKeys(s => s.dash, pressed => { if (pressed) dashRequest.current = true }),
     [subscribeKeys, dashRequest],
   )
-
-  // Match the flat toon-shaded environment instead of Mixamo's default PBR look.
-  useEffect(() => {
-    scene.traverse(child => {
-      if (!(child instanceof THREE.Mesh)) return
-      const current = child.material as THREE.MeshStandardMaterial
-      if (!(current instanceof THREE.MeshToonMaterial)) {
-        child.material = new THREE.MeshToonMaterial({
-          color: current.color ?? new THREE.Color('#ffffff'),
-          map: current.map ?? null,
-          gradientMap,
-        })
-      }
-      child.castShadow = true
-      child.receiveShadow = true
-    })
-  }, [scene])
 
   useFrame((_, delta) => {
     const char = characterRef.current
@@ -216,21 +176,10 @@ export default function Character({ characterRef, walkTarget, dashRequest }: Cha
     }
     m.wasFast = speed > 4
 
-    // 7. Animation: blend idle and walk, and match the walk cycle to ground speed.
-    const moving = speed > 0.35
-    if (moving !== isWalking.current) {
-      isWalking.current = moving
-      if (moving) {
-        actions.idle?.fadeOut(0.2)
-        actions.walk?.reset().fadeIn(0.2).play()
-      } else {
-        actions.walk?.fadeOut(0.25)
-        actions.idle?.reset().fadeIn(0.25).play()
-      }
-    }
-    if (actions.walk) {
-      actions.walk.timeScale = THREE.MathUtils.clamp(speed / WALK_CLIP_SPEED, 0.5, m.dashTimer > 0 ? 2.6 : 1.6)
-    }
+    // 7. Pose: the avatar animates itself from these numbers.
+    pose.phase += speed * dt * STRIDE_RATE
+    pose.speed = Math.min(speed / MAX_SPEED, 1)
+    pose.dashing = m.dashTimer > 0
 
     feel.speed = speed
     feel.vx = v.x
@@ -240,7 +189,7 @@ export default function Character({ characterRef, walkTarget, dashRequest }: Cha
   return (
     <group ref={characterRef}>
       <group ref={leanRef}>
-        <primitive object={scene} />
+        <Avatar pose={pose} />
       </group>
     </group>
   )

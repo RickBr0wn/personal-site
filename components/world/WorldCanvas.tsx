@@ -1,8 +1,8 @@
 'use client'
 
-import { useRef, useState, useCallback, useEffect, Suspense } from 'react'
+import { useRef, useState, useCallback, useEffect } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { Preload, KeyboardControls, useGLTF } from '@react-three/drei'
+import { Preload, KeyboardControls } from '@react-three/drei'
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import type { Group } from 'three'
@@ -24,8 +24,6 @@ import Dust from './Dust'
 import Fireflies from './Fireflies'
 import { DIORAMAS } from './diorama'
 import { WORLD } from '@/lib/world/palette'
-
-useGLTF.preload('/character.glb')
 
 const keyMap = [
   { name: 'forward', keys: ['ArrowUp', 'KeyW'] },
@@ -120,9 +118,7 @@ export default function WorldCanvas() {
         <Rocks />
         <Fireflies />
         <Landmark />
-        <Suspense fallback={null}>
-          <Character characterRef={characterRef} walkTarget={walkTarget} dashRequest={dashRequest} />
-        </Suspense>
+        <Character characterRef={characterRef} walkTarget={walkTarget} dashRequest={dashRequest} />
         <CameraRig characterRef={characterRef} />
         <Dust />
         {WORLD_NODES.map(node => {
