@@ -10,12 +10,12 @@ interface PlayWorldButtonProps {
 /** Drops the visitor straight into the 3D world from any page. Hidden with reduced motion, like the title menu. */
 export default function PlayWorldButton({ compact = false }: PlayWorldButtonProps) {
   const navigate = usePageWipe()
-  const { is3D, toggle, motionReduced } = useWorldMode()
+  const { motionReduced } = useWorldMode()
 
   if (motionReduced) return null
 
   const play = () => {
-    navigate('/', is3D ? undefined : toggle)
+    navigate('/', { world: true })
   }
 
   if (compact) {

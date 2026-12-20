@@ -129,9 +129,10 @@
 }
 
 /*
- * Page wipe (see components/site/PageWipe.tsx). The new page is revealed behind a slanted
- * edge that sweeps from right to left, while the old page drifts left and darkens beneath it.
- * The polygon's right-hand points sit off screen and never move; only the left edge travels.
+ * Page wipe (see components/site/PageWipe.tsx). The new page is revealed behind a slanted edge
+ * that sweeps in from the side named by <html data-wipe>: right, left, bottom or top. The old
+ * page drifts the same way as the edge and darkens beneath it. In each polygon the points on the
+ * far side sit off screen and never move; only the leading edge travels.
  */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -141,27 +142,43 @@
   mix-blend-mode: normal;
 }
 
-::view-transition-old(root) {
-  animation-name: wipe-out;
-}
+/* From the right (the default): the edge travels right to left. */
+::view-transition-old(root) { animation-name: wipe-out-right; }
+::view-transition-new(root) { animation-name: wipe-in-right; }
 
-::view-transition-new(root) {
-  animation-name: wipe-in;
-}
+:root[data-wipe='left']::view-transition-old(root) { animation-name: wipe-out-left; }
+:root[data-wipe='left']::view-transition-new(root) { animation-name: wipe-in-left; }
+:root[data-wipe='bottom']::view-transition-old(root) { animation-name: wipe-out-bottom; }
+:root[data-wipe='bottom']::view-transition-new(root) { animation-name: wipe-in-bottom; }
+:root[data-wipe='top']::view-transition-old(root) { animation-name: wipe-out-top; }
+:root[data-wipe='top']::view-transition-new(root) { animation-name: wipe-in-top; }
 
-@keyframes wipe-in {
+@keyframes wipe-in-right {
   from { clip-path: polygon(130% 0, 130% 0, 130% 100%, 100% 100%); }
   to { clip-path: polygon(0 0, 130% 0, 130% 100%, -30% 100%); }
 }
-
-@keyframes wipe-out {
-  from { transform: translateX(0); filter: brightness(1); }
-  to { transform: translateX(-12%); filter: brightness(0.35); }
+@keyframes wipe-in-left {
+  from { clip-path: polygon(-30% 0, 0 0, -30% 100%, -30% 100%); }
+  to { clip-path: polygon(-30% 0, 130% 0, 100% 100%, -30% 100%); }
+}
+@keyframes wipe-in-bottom {
+  from { clip-path: polygon(0 125%, 100% 100%, 100% 125%, 0 125%); }
+  to { clip-path: polygon(0 0, 100% -25%, 100% 125%, 0 125%); }
+}
+@keyframes wipe-in-top {
+  from { clip-path: polygon(0 -25%, 100% -25%, 100% -25%, 0 0); }
+  to { clip-path: polygon(0 -25%, 100% -25%, 100% 100%, 0 125%); }
 }
 
+@keyframes wipe-out-right { to { transform: translateX(-12%); filter: brightness(0.35); } }
+@keyframes wipe-out-left { to { transform: translateX(12%); filter: brightness(0.35); } }
+@keyframes wipe-out-bottom { to { transform: translateY(-12%); filter: brightness(0.35); } }
+@keyframes wipe-out-top { to { transform: translateY(12%); filter: brightness(0.35); } }
+
 /*
- * The volt stripe rides along the new page's leading edge, using the same travel and easing as
- * wipe-in. It fades in the last frames so it never lingers in the top-left corner.
+ * The volt stripe rides along the new page's leading edge, with the same travel and easing as
+ * its wipe-in. It fades out in the last frames so it never lingers in a corner. It starts with
+ * an empty clip, so nothing shows before its animation begins.
  */
 .page-wipe-edge {
   position: fixed;
@@ -170,28 +187,38 @@
   pointer-events: none;
   background: theme('colors.volt');
   view-transition-name: wipe-edge;
-  clip-path: polygon(130% 0, calc(130% + 14px) 0, calc(100% + 14px) 100%, 100% 100%);
+  clip-path: polygon(0 0, 0 0, 0 0, 0 0);
 }
 
-.page-wipe-edge.is-running {
-  animation: wipe-edge 620ms cubic-bezier(0.76, 0, 0.24, 1) both;
-}
+.page-wipe-edge.is-running { animation: wipe-edge-right 620ms cubic-bezier(0.76, 0, 0.24, 1) both; }
+:root[data-wipe='left'] .page-wipe-edge.is-running { animation-name: wipe-edge-left; }
+:root[data-wipe='bottom'] .page-wipe-edge.is-running { animation-name: wipe-edge-bottom; }
+:root[data-wipe='top'] .page-wipe-edge.is-running { animation-name: wipe-edge-top; }
 
 ::view-transition-group(wipe-edge),
 ::view-transition-new(wipe-edge) {
   animation: none;
 }
 
-@keyframes wipe-edge {
-  0% {
-    clip-path: polygon(130% 0, calc(130% + 14px) 0, calc(100% + 14px) 100%, 100% 100%);
-    opacity: 1;
-  }
+@keyframes wipe-edge-right {
+  0% { clip-path: polygon(130% 0, calc(130% + 14px) 0, calc(100% + 14px) 100%, 100% 100%); opacity: 1; }
   85% { opacity: 1; }
-  100% {
-    clip-path: polygon(0 0, 14px 0, calc(-30% + 14px) 100%, -30% 100%);
-    opacity: 0;
-  }
+  100% { clip-path: polygon(0 0, 14px 0, calc(-30% + 14px) 100%, -30% 100%); opacity: 0; }
+}
+@keyframes wipe-edge-left {
+  0% { clip-path: polygon(-14px 0, 0 0, -30% 100%, calc(-30% - 14px) 100%); opacity: 1; }
+  85% { opacity: 1; }
+  100% { clip-path: polygon(calc(130% - 14px) 0, 130% 0, 100% 100%, calc(100% - 14px) 100%); opacity: 0; }
+}
+@keyframes wipe-edge-bottom {
+  0% { clip-path: polygon(0 125%, 100% 100%, 100% calc(100% + 14px), 0 calc(125% + 14px)); opacity: 1; }
+  85% { opacity: 1; }
+  100% { clip-path: polygon(0 0, 100% -25%, 100% calc(-25% + 14px), 0 14px); opacity: 0; }
+}
+@keyframes wipe-edge-top {
+  0% { clip-path: polygon(0 -14px, 100% calc(-25% - 14px), 100% -25%, 0 0); opacity: 1; }
+  85% { opacity: 1; }
+  100% { clip-path: polygon(0 calc(125% - 14px), 100% calc(100% - 14px), 100% 100%, 0 125%); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

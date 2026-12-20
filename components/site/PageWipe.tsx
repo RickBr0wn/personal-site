@@ -16,10 +16,42 @@ import {
 import { useWorldMode } from '@/context/WorldModeContext'
 
 /**
- * Goes to `href` behind a diagonal wipe. `before` runs inside the same transition,
- * so a state change (like entering the 3D world) is revealed by the wipe too.
+ * Goes to `href` behind a diagonal wipe. `world` asks for the 3D world to be on or off at the
+ * destination; the switch happens inside the same transition, so the wipe reveals it too.
  */
-type WipeNavigate = (href: string, before?: () => void) => void
+type WipeNavigate = (href: string, options?: { world?: boolean }) => void
+
+/** The side the new page comes in from. Read by the ::view-transition rules in globals.css. */
+type WipeFrom = 'right' | 'left' | 'bottom' | 'top'
+
+/**
+ * Where each screen sits on the site's map; y grows downwards. Wipes come from the direction of
+ * travel, so going right on the map brings the new page in from the right, and going back
+ * reverses it. Title ⇄ Projects, the most common trip, is a clean left/right pair.
+ *
+ *   [ Title ] ⇄ [ Projects ] ⇄ [ About ]
+ *       ⇅
+ *   [ 3D world ]
+ */
+const MAP: Record<string, { x: number; y: number }> = {
+  '/': { x: 0, y: 0 },
+  '/dev': { x: 1, y: 0 },
+  '/about': { x: 2, y: 0 },
+}
+const WORLD = { x: 0, y: 1 }
+
+function place(path: string, inWorld: boolean) {
+  // The world only exists on the title route; elsewhere the flag is ignored.
+  if (path === '/' && inWorld) return WORLD
+  return MAP[path] ?? MAP['/']
+}
+
+/** Up/down wins over left/right, so any trip into or out of the world reads as vertical. */
+function wipeFrom(from: { x: number; y: number }, to: { x: number; y: number }): WipeFrom {
+  if (to.y > from.y) return 'bottom'
+  if (to.y < from.y) return 'top'
+  return to.x < from.x ? 'left' : 'right'
+}
 
 const PageWipeContext = createContext<WipeNavigate>(() => {})
 
@@ -49,8 +81,9 @@ function addEdgeStripe() {
 export function PageWipeProvider({ children }: { children: ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
-  const { motionReduced } = useWorldMode()
+  const { is3D, toggle, motionReduced } = useWorldMode()
   const pathnameRef = useRef(pathname)
+  const is3DRef = useRef(is3D)
   const pending = useRef<{ href: string; done: () => void } | null>(null)
   const running = useRef(false)
 
@@ -59,6 +92,10 @@ export function PageWipeProvider({ children }: { children: ReactNode }) {
     pathnameRef.current = pathname
     if (pending.current?.href === pathname) pending.current.done()
   }, [pathname])
+
+  useEffect(() => {
+    is3DRef.current = is3D
+  }, [is3D])
 
   const canWipe = useCallback(
     () => !motionReduced && !running.current && typeof document.startViewTransition === 'function',
@@ -70,9 +107,11 @@ export function PageWipeProvider({ children }: { children: ReactNode }) {
    * that route has rendered; otherwise `go` is a plain state change and is committed at once.
    * `href` can be a function, read after `go` runs, for when the destination isn't known yet.
    */
-  const wipe = useCallback((href: string | (() => string), go: () => void) => {
+  const wipe = useCallback((href: string | (() => string), from: WipeFrom, go: () => void) => {
     const samePage = typeof href === 'string' && pathnameRef.current === href
     running.current = true
+    // Set before the transition starts: the browser reads it when it builds the animation.
+    document.documentElement.dataset.wipe = from
     let stripe: HTMLDivElement | null = null
     const transition = document.startViewTransition(
       () =>
@@ -103,20 +142,23 @@ export function PageWipeProvider({ children }: { children: ReactNode }) {
     )
     transition.finished.finally(() => {
       stripe?.remove()
+      delete document.documentElement.dataset.wipe
       running.current = false
     })
   }, [])
 
   const navigate = useCallback<WipeNavigate>(
-    (href, before) => {
+    (href, options) => {
+      const fromWorld = is3DRef.current
+      const toWorld = options?.world ?? fromWorld
       const go = () => {
-        before?.()
+        if (toWorld !== fromWorld) toggle()
         if (pathnameRef.current !== href) router.push(href)
       }
-      if (canWipe()) wipe(href, go)
-      else go()
+      if (!canWipe()) return go()
+      wipe(href, wipeFrom(place(pathnameRef.current, fromWorld), place(href, toWorld)), go)
     },
-    [canWipe, wipe, router],
+    [canWipe, wipe, router, toggle],
   )
 
   /*
@@ -132,7 +174,11 @@ export function PageWipeProvider({ children }: { children: ReactNode }) {
       if (replayed.has(e)) return
       if (window.location.pathname === pathnameRef.current || e.hasUAVisualTransition || !canWipe()) return
       e.stopImmediatePropagation()
-      wipe(() => window.location.pathname, () => {
+      const from = wipeFrom(
+        place(pathnameRef.current, is3DRef.current),
+        place(window.location.pathname, is3DRef.current),
+      )
+      wipe(() => window.location.pathname, from, () => {
         // Current state, not e.state: a quick second back press may have moved history on since.
         const copy = new PopStateEvent('popstate', { state: window.history.state })
         replayed.add(copy)
