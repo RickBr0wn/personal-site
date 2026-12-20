@@ -47,6 +47,19 @@ function Glow() {
 }
 
 /**
+ * Lime floor ring that keeps the player readable on the dark stage. Render it
+ * outside anything that leans or squashes the avatar, so it stays flat on the floor.
+ */
+export function GroundRing() {
+  return (
+    <mesh rotation-x={-Math.PI / 2} position-y={0.015}>
+      <ringGeometry args={[0.42, 0.47, 40]} />
+      <meshBasicMaterial color={WORLD.volt} transparent opacity={0.35} depthWrite={false} />
+    </mesh>
+  )
+}
+
+/**
  * The player: a small ink-coloured runner with a glowing visor and floating hands
  * and feet. Built from primitives so it shares the stage's palette and toon
  * shading, and animated procedurally because there are no limbs to rig.
@@ -128,12 +141,6 @@ export default function Avatar({ pose }: { pose: AvatarPose }) {
 
   return (
     <group>
-      {/* Lime floor ring: keeps the player readable on the dark stage. */}
-      <mesh rotation-x={-Math.PI / 2} position-y={0.015}>
-        <ringGeometry args={[0.42, 0.47, 40]} />
-        <meshBasicMaterial color={WORLD.volt} transparent opacity={0.35} depthWrite={false} />
-      </mesh>
-
       <group ref={footL}>
         <RoundedBox args={[0.17, 0.1, 0.28]} radius={0.045} smoothness={3} castShadow>
           <Shell />
