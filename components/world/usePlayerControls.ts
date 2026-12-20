@@ -2,7 +2,7 @@
 
 import { useKeyboardControls } from '@react-three/drei'
 
-export type Controls = 'forward' | 'back' | 'left' | 'right'
+export type Controls = 'forward' | 'back' | 'left' | 'right' | 'dash'
 
 export function usePlayerControls() {
   const forward = useKeyboardControls<Controls>(s => s.forward)

@@ -6,17 +6,23 @@ import { WORLD } from '@/lib/world/palette'
 
 interface FloorProps {
   onFloorClick?: (point: THREE.Vector3) => void
+  onFloorDoubleClick?: (point: THREE.Vector3) => void
 }
 
-export default function Floor({ onFloorClick }: FloorProps) {
+export default function Floor({ onFloorClick, onFloorDoubleClick }: FloorProps) {
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation()
     onFloorClick?.(e.point)
   }
 
+  const handleDoubleClick = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation()
+    onFloorDoubleClick?.(e.point)
+  }
+
   return (
     <>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow onClick={handleClick}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow onClick={handleClick} onDoubleClick={handleDoubleClick}>
         <planeGeometry args={[76, 76, 24, 24]} />
         <meshToonMaterial color={WORLD.ground} gradientMap={gradientMap} />
       </mesh>
