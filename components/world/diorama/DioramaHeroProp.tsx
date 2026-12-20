@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import type { ThreeEvent } from '@react-three/fiber'
 import type { Group } from 'three'
-import type { ProjectNodeData } from '../worldConfig'
+import { triggerRadius, type ProjectNodeData } from '../worldConfig'
 import { game } from '@/lib/world/gameState'
 import { feel } from '@/lib/world/feel'
 import { useProximityTrigger } from './useProximityTrigger'
@@ -30,7 +30,7 @@ export default function DioramaHeroProp({
   children,
 }: DioramaHeroPropProps) {
   const nodePos = useMemo(() => new THREE.Vector3(...node.position), [node.position])
-  const isNear = useProximityTrigger(nodePos, characterRef)
+  const isNear = useProximityTrigger(nodePos, characterRef, triggerRadius(node))
 
   // Entering range opens this level's card and points the camera at it.
   useEffect(() => {

@@ -3,6 +3,7 @@ import type { Group } from 'three'
 import type { ProjectNodeData } from '../worldConfig'
 import { toonGradientMap as gradientMap } from '@/lib/world/toonGradient'
 import DioramaBase from './DioramaBase'
+import { ELEVATED_PLATFORM } from '@/lib/world/dioramaGeometry'
 import DioramaHeroProp from './DioramaHeroProp'
 
 interface PotteryStudioProps {
@@ -82,7 +83,7 @@ function Wheel() {
 
 export default function PotteryStudio({ node, characterRef, onWalkTo }: PotteryStudioProps) {
   return (
-    <DioramaBase position={node.position} elevated platformSize={[2.8, 2.8]}>
+    <DioramaBase position={node.position} elevated={node.elevated} platformSize={[ELEVATED_PLATFORM, ELEVATED_PLATFORM]}>
       <Kiln />
       <Shelf />
       <DioramaHeroProp node={node} characterRef={characterRef} onWalkTo={onWalkTo} labelHeight={1.2}>
