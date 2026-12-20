@@ -10,9 +10,13 @@ export type GameState = {
   level: string | null
   /** Ids of collected data chips, in pickup order. */
   collected: readonly string[]
+  /** Lives left before a patrol bot sends the player back to the centre. */
+  lives: number
 }
 
-const initial: GameState = { level: null, collected: [] }
+export const MAX_LIVES = 3
+
+const initial: GameState = { level: null, collected: [], lives: MAX_LIVES }
 let state: GameState = initial
 const listeners = new Set<() => void>()
 
@@ -38,6 +42,15 @@ export const game = {
   },
   collect(id: string) {
     if (!state.collected.includes(id)) set({ collected: [...state.collected, id] })
+  },
+  /**
+   * A bot caught the player. Returns true when that was the last life: the lives
+   * refill and the caller sends the player back to the centre. Chips are kept.
+   */
+  loseLife(): boolean {
+    const left = state.lives - 1
+    set({ lives: left > 0 ? left : MAX_LIVES })
+    return left <= 0
   },
   reset() {
     state = initial

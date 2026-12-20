@@ -237,6 +237,12 @@ export const SPEECH_LINES = [
 /** Said shortly after the player arrives, so they know to go chip hunting. */
 export const INTRO_LINE = `Hi, I'm Richard. Grab the ${CHIP_COUNT} glowing data chips: each one tells you something about me.`
 
+/** Said the first time a patrol bot catches the player. */
+export const FIRST_CATCH_LINE = 'Ow! Patrol bots. They are slower than me: walk away, or Space to dash clear.'
+
+/** Said when the last life goes and the player is sent back to the centre. */
+export const RESPAWN_LINE = 'Rebooted at the centre. Lives topped up, and I kept my chips.'
+
 /** Two-digit level number, shared by the world's level cards and the projects page. */
 export function levelNumber(id: string) {
   return String(WORLD_NODES.findIndex(n => n.id === id) + 1).padStart(2, '0')

@@ -11,9 +11,9 @@ import Character from './Character'
 import CameraRig from './CameraRig'
 import Collectible from './Collectible'
 import SpeechBubble from './SpeechBubble'
-import { WORLD_NODES, CHIP_COUNT, scatterChips, SPEECH_LINES, INTRO_LINE } from './worldConfig'
+import { WORLD_NODES, CHIP_COUNT, scatterChips, SPEECH_LINES, INTRO_LINE, FIRST_CATCH_LINE, RESPAWN_LINE } from './worldConfig'
 import { game } from '@/lib/world/gameState'
-import { feel } from '@/lib/world/feel'
+import { feel, playerCommands } from '@/lib/world/feel'
 import Monoliths from './Monoliths'
 import Blocks from './Blocks'
 import Fence from './Fence'
@@ -22,6 +22,7 @@ import Monument from './Monument'
 import Path from './Path'
 import Dust from './Dust'
 import Fireflies from './Fireflies'
+import PatrolBots from './PatrolBots'
 import { DIORAMAS } from './diorama'
 import { WORLD } from '@/lib/world/palette'
 
@@ -65,6 +66,9 @@ export default function WorldCanvas() {
       if (speechTimeout.current) clearTimeout(speechTimeout.current)
       game.reset()
       feel.focus = null
+      feel.invulnerable = 0
+      playerCommands.knock = null
+      playerCommands.warp = false
     }
   }, [])
 
@@ -78,6 +82,17 @@ export default function WorldCanvas() {
     setActiveSpeechLine(line)
     speechTimeout.current = setTimeout(() => setActiveSpeechLine(null), durationMs)
   }, [])
+
+  // Explain the bots on the first catch, and say where you've gone on a respawn.
+  const caughtOnce = useRef(false)
+  const handleCaught = useCallback(
+    (respawned: boolean) => {
+      if (respawned) showLine(RESPAWN_LINE)
+      else if (!caughtOnce.current) showLine(FIRST_CATCH_LINE)
+      caughtOnce.current = true
+    },
+    [showLine],
+  )
 
   // Tell the player about the chips once they've had a moment to look around.
   useEffect(() => {
@@ -123,6 +138,7 @@ export default function WorldCanvas() {
         <Monument />
         <Character characterRef={characterRef} walkTarget={walkTarget} dashRequest={dashRequest} />
         <CameraRig characterRef={characterRef} />
+        <PatrolBots characterRef={characterRef} onCaught={handleCaught} />
         <Dust />
         {WORLD_NODES.map(node => {
           const Diorama = DIORAMAS[node.id]
