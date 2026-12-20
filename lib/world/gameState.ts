@@ -12,12 +12,29 @@ export type GameState = {
   collected: readonly string[]
   /** Lives left before a patrol bot sends the player back to the centre. */
   lives: number
+  /** Ids of projects whose links the player has opened. Persisted across visits. */
+  explored: readonly string[]
 }
 
 export const MAX_LIVES = 3
 
-const initial: GameState = { level: null, collected: [], lives: MAX_LIVES }
-let state: GameState = initial
+const EXPLORED_KEY = 'world-explored'
+
+const initial: GameState = { level: null, collected: [], lives: MAX_LIVES, explored: [] }
+
+// Explored projects outlive the run, so read them once on the client. On the server this
+// stays empty, which is also the hydration snapshot below.
+function loadExplored(): readonly string[] {
+  if (typeof window === 'undefined') return []
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(EXPLORED_KEY) ?? '[]')
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+let state: GameState = { ...initial, explored: loadExplored() }
 const listeners = new Set<() => void>()
 
 function set(next: Partial<GameState>) {
@@ -43,6 +60,15 @@ export const game = {
   collect(id: string) {
     if (!state.collected.includes(id)) set({ collected: [...state.collected, id] })
   },
+  explore(id: string) {
+    if (state.explored.includes(id)) return
+    set({ explored: [...state.explored, id] })
+    try {
+      localStorage.setItem(EXPLORED_KEY, JSON.stringify(state.explored))
+    } catch {
+      // Private mode or full storage: progress just won't survive a reload.
+    }
+  },
   /**
    * A bot caught the player. Returns true when that was the last life: the lives
    * refill and the caller sends the player back to the centre. Chips are kept.
@@ -53,7 +79,8 @@ export const game = {
     return left <= 0
   },
   reset() {
-    state = initial
+    // Explored projects are progress across visits, not part of a run.
+    state = { ...initial, explored: state.explored }
     listeners.forEach(listener => listener())
   },
 }

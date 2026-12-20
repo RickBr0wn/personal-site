@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { CHIP_COUNT } from './worldConfig'
+import { CHIP_COUNT, WORLD_NODES } from './worldConfig'
 import { useGame, MAX_LIVES } from '@/lib/world/gameState'
 
 const TOTAL = CHIP_COUNT
@@ -10,6 +10,8 @@ const TOTAL = CHIP_COUNT
 export default function WorldHud() {
   const found = useGame(s => s.collected.length)
   const lives = useGame(s => s.lives)
+  // Count only ids still in the world, in case a saved id belongs to a project since removed.
+  const explored = useGame(s => WORLD_NODES.filter(n => s.explored.includes(n.id)).length)
   const complete = found === TOTAL
   const [banner, setBanner] = useState(false)
 
@@ -29,6 +31,10 @@ export default function WorldHud() {
       <div className="fixed top-5 left-5 z-30 bg-ink/85 border-l-[3px] border-volt px-4 py-2 font-mono text-[11px] tracking-[0.25em] uppercase text-bone pointer-events-none">
         Data <span className="text-volt tabular-nums">{found}</span>/{TOTAL}
         {complete && <span className="ml-3 text-volt">100%</span>}
+        <span className="ml-4">
+          Explored <span className="text-volt tabular-nums">{explored}</span>/{WORLD_NODES.length}
+          {explored === WORLD_NODES.length && <span className="ml-3 text-volt">100%</span>}
+        </span>
         <span className="ml-4" aria-label={`${lives} of ${MAX_LIVES} lives`}>
           Lives
           {Array.from({ length: MAX_LIVES }, (_, i) => (
