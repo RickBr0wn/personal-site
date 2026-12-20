@@ -13,8 +13,11 @@ export const feel = {
   /** Character velocity, read by the camera to look ahead. */
   vx: 0,
   vz: 0,
-  /** World point the camera should ease toward, e.g. an open level. */
-  focus: null as { x: number; z: number } | null,
+  /**
+   * World point the camera should ease toward, e.g. an open level. Optional y lifts the
+   * gaze toward that height; wide pulls the camera back to frame something big.
+   */
+  focus: null as { x: number; z: number; y?: number; wide?: boolean } | null,
   /** Seconds left in which bots can't catch the player again. Counted down by the character. */
   invulnerable: 0,
 }

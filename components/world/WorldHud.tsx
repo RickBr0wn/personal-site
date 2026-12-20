@@ -1,28 +1,26 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { CHIP_COUNT, WORLD_NODES } from './worldConfig'
-import { useGame, MAX_LIVES } from '@/lib/world/gameState'
+import { game, useGame, MAX_LIVES, exploredCount } from '@/lib/world/gameState'
 
 const TOTAL = CHIP_COUNT
 
-/** Collectible counter, plus a banner when the last chip is found. */
+/** Chip and project counters, lives, and a banner when one of the two goals is finished. */
 export default function WorldHud() {
   const found = useGame(s => s.collected.length)
   const lives = useGame(s => s.lives)
-  // Count only ids still in the world, in case a saved id belongs to a project since removed.
-  const explored = useGame(s => WORLD_NODES.filter(n => s.explored.includes(n.id)).length)
+  const explored = useGame(exploredCount)
+  const cheer = useGame(s => s.cheer)
+  const finished = useGame(s => s.phase === 'free')
   const complete = found === TOTAL
-  const [bannerDone, setBannerDone] = useState(false)
-  // A reset run (complete goes false) re-arms the banner for the next completion.
-  if (!complete && bannerDone) setBannerDone(false)
-  const banner = complete && !bannerDone
 
+  // Each cheer shows for a few seconds, then clears itself.
   useEffect(() => {
-    if (!complete) return
-    const id = setTimeout(() => setBannerDone(true), 5000)
+    if (!cheer) return
+    const id = setTimeout(() => game.clearCheer(), 4500)
     return () => clearTimeout(id)
-  }, [complete])
+  }, [cheer])
 
   return (
     <>
@@ -45,7 +43,7 @@ export default function WorldHud() {
         </span>
       </div>
 
-      {complete && (
+      {finished && (
         <a
           href="mailto:info@rickbrown.co.uk"
           className="fixed top-[3.6rem] left-5 z-30 font-mono text-[10px] tracking-[0.25em] uppercase text-bone/60 hover:text-volt transition-colors"
@@ -54,13 +52,14 @@ export default function WorldHud() {
         </a>
       )}
 
-      {banner && (
+      {cheer && (
         <div
+          key={cheer.title}
           role="status"
           className="world-banner fixed z-50 top-1/4 left-1/2 -translate-x-1/2 text-center pointer-events-none"
         >
-          <p className="font-mono text-xs tracking-[0.35em] uppercase text-volt">All data found</p>
-          <p className="font-display uppercase text-[clamp(3rem,10vw,7rem)] leading-none text-bone">Thanks for playing</p>
+          <p className="font-mono text-xs tracking-[0.35em] uppercase text-volt">{cheer.title}</p>
+          <p className="font-display uppercase text-[clamp(2.5rem,8vw,6rem)] leading-none text-bone">{cheer.line}</p>
         </div>
       )}
     </>

@@ -11,6 +11,8 @@ import { useGame } from '@/lib/world/gameState'
  */
 export default function LevelCard() {
   const levelId = useGame(s => s.level)
+  // The finale and the end card take the stage; the level card waits.
+  const ceremony = useGame(s => s.phase === 'finale' || s.phase === 'ended')
   const [dismissed, setDismissed] = useState<string | null>(null)
 
   // Leaving a level forgets the dismissal, so coming back reopens the card. Adjusted
@@ -19,7 +21,7 @@ export default function LevelCard() {
 
   const index = WORLD_NODES.findIndex(n => n.id === levelId)
   const node = index >= 0 ? WORLD_NODES[index] : null
-  const open = node !== null && dismissed !== node.id
+  const open = node !== null && dismissed !== node.id && !ceremony
   const links = node ? projectLinks(node) : null
   const primaryUrl = links?.primaryUrl ?? null
   const sourceUrl = links?.sourceUrl ?? null

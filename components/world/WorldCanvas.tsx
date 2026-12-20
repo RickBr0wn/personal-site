@@ -19,6 +19,7 @@ import Blocks from './Blocks'
 import Fence from './Fence'
 import Skyline from './Skyline'
 import Monument from './Monument'
+import Finale from './Finale'
 import Path from './Path'
 import Dust from './Dust'
 import Fireflies from './Fireflies'
@@ -62,8 +63,11 @@ export default function WorldCanvas() {
     walkTarget.current = pos
   }
 
-  // Leaving the world resets the run, so re-entering starts a fresh hunt.
+  // Opening the world starts the run clock; leaving resets the run, so re-entering starts a fresh hunt.
   useEffect(() => {
+    game.start()
+    // Dev only: drive the run from the console, e.g. to replay the finale.
+    if (process.env.NODE_ENV !== 'production') (window as unknown as { __game: typeof game }).__game = game
     return () => {
       if (speechTimeout.current) clearTimeout(speechTimeout.current)
       game.reset()
@@ -157,6 +161,7 @@ export default function WorldCanvas() {
         <Blocks />
         <Fireflies />
         <Monument />
+        <Finale />
         <Character characterRef={characterRef} walkTarget={walkTarget} dashRequest={dashRequest} />
         <CameraRig characterRef={characterRef} />
         <PatrolBots characterRef={characterRef} onCaught={handleCaught} onSpotted={handleSpotted} />
