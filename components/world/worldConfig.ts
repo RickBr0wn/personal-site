@@ -139,6 +139,22 @@ export type CollectibleData = {
   position: [number, number, number]
 }
 
+/** Where the stage's centrepiece stands. */
+export const MONUMENT_POSITION: [number, number, number] = [-3.5, 0, -7]
+
+/** The player's body radius, for keeping it out of solid things. */
+const PLAYER_RADIUS = 0.35
+
+/**
+ * Round footprints the player can't walk into: every project and the monument.
+ * 1.5 covers the widest diorama platform (3 x 3), and stays inside the level
+ * trigger, so walking up to a project still opens its card.
+ */
+export const OBSTACLES: { x: number; z: number; r: number }[] = [
+  ...WORLD_NODES.map(n => ({ x: n.position[0], z: n.position[2], r: 1.5 + PLAYER_RADIUS })),
+  { x: MONUMENT_POSITION[0], z: MONUMENT_POSITION[2], r: 1.5 + PLAYER_RADIUS },
+]
+
 /** One chip per project, so the count matches the speech lines. */
 export const CHIP_COUNT = WORLD_NODES.length
 
@@ -147,7 +163,6 @@ export const CHIP_COUNT = WORLD_NODES.length
 const STAGE_HALF = 17.5 // inside the fence, with room to turn
 const SPAWN_CLEARANCE = 4
 const LEVEL_CLEARANCE = PROXIMITY_RADIUS + 2 // trigger, plus pickup reach and a margin
-const MONUMENT: [number, number] = [-3.5, -7]
 const MONUMENT_CLEARANCE = 2.5
 const CHIP_SPACING = 5
 
@@ -164,7 +179,7 @@ export function scatterChips(random: () => number = Math.random): CollectibleDat
       const z = (random() * 2 - 1) * STAGE_HALF
       const clear =
         Math.hypot(x, z) >= SPAWN_CLEARANCE &&
-        Math.hypot(x - MONUMENT[0], z - MONUMENT[1]) >= MONUMENT_CLEARANCE &&
+        Math.hypot(x - MONUMENT_POSITION[0], z - MONUMENT_POSITION[2]) >= MONUMENT_CLEARANCE &&
         WORLD_NODES.every(n => Math.hypot(x - n.position[0], z - n.position[2]) >= LEVEL_CLEARANCE) &&
         placed.every(([px, pz]) => Math.hypot(x - px, z - pz) >= spacing)
       if (clear) placed.push([x, z])

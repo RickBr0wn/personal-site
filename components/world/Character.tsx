@@ -9,6 +9,7 @@ import { usePlayerControls, type Controls } from './usePlayerControls'
 import { FENCE_HALF } from './Fence'
 import { feel, addTrauma, emitDust, damp } from '@/lib/world/feel'
 import Avatar, { createPose } from './Avatar'
+import { OBSTACLES } from './worldConfig'
 
 // Movement tuning. Speeds are world units per second; rates are per-second
 // smoothing constants fed to damp(), so the feel is the same at any frame rate.
@@ -82,6 +83,16 @@ export default function Character({ characterRef, walkTarget, dashRequest }: Cha
       walkTarget.current = null
       _input.normalize()
     } else if (walkTarget.current) {
+      // A target inside something solid (say, a click on a project) becomes the
+      // nearest point on its edge, on the side the character is coming from.
+      for (const o of OBSTACLES) {
+        const t = walkTarget.current
+        if (Math.hypot(t.x - o.x, t.z - o.z) >= o.r) continue
+        const dx = char.position.x - o.x
+        const dz = char.position.z - o.z
+        const dist = Math.hypot(dx, dz) || 1
+        t.set(o.x + (dx / dist) * (o.r + 0.05), 0, o.z + (dz / dist) * (o.r + 0.05))
+      }
       _toTarget.copy(walkTarget.current).sub(char.position)
       _toTarget.y = 0
       const dist = _toTarget.length()
@@ -132,6 +143,24 @@ export default function Character({ characterRef, walkTarget, dashRequest }: Cha
     if (walkTarget.current) {
       walkTarget.current.x = THREE.MathUtils.clamp(walkTarget.current.x, -BOUNDARY, BOUNDARY)
       walkTarget.current.z = THREE.MathUtils.clamp(walkTarget.current.z, -BOUNDARY, BOUNDARY)
+    }
+
+    // Projects and the monument are solid: push back out to the edge, and drop the
+    // part of the velocity heading inwards so the character slides round instead of sticking.
+    for (const o of OBSTACLES) {
+      const dx = char.position.x - o.x
+      const dz = char.position.z - o.z
+      const dist = Math.hypot(dx, dz)
+      if (dist >= o.r) continue
+      const nx = dist > 1e-4 ? dx / dist : 0
+      const nz = dist > 1e-4 ? dz / dist : 1
+      char.position.x = o.x + nx * o.r
+      char.position.z = o.z + nz * o.r
+      const inward = v.x * nx + v.z * nz
+      if (inward < 0) {
+        v.x -= nx * inward
+        v.z -= nz * inward
+      }
     }
 
     const speed = Math.hypot(v.x, v.z)

@@ -4,8 +4,8 @@ import { Edges } from '@react-three/drei'
 import type { Group } from 'three'
 import { toonGradientMap as gradientMap } from '@/lib/world/toonGradient'
 import { WORLD, VOLT_GLOW } from '@/lib/world/palette'
+import { MONUMENT_POSITION } from './worldConfig'
 
-const POSITION: [number, number, number] = [-3.5, 0, -7]
 const CORE_HEIGHT = 5
 
 // Stepped plinth, widest at the bottom; y is each step's base.
@@ -30,7 +30,7 @@ export default function Monument() {
   })
 
   return (
-    <group position={POSITION}>
+    <group position={MONUMENT_POSITION}>
       {STEPS.map(({ size, height, y }, i) => (
         <mesh key={i} position={[0, y + height / 2, 0]} castShadow receiveShadow>
           <boxGeometry args={[size, height, size]} />
