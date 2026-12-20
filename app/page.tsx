@@ -8,6 +8,8 @@ import LevelCard from '@/components/world/LevelCard'
 import WorldHud from '@/components/world/WorldHud'
 import RunComplete from '@/components/world/RunComplete'
 import KineticField from '@/components/title/KineticField'
+import Arcade, { ARCADE_PANEL_QUERY } from '@/components/title/Arcade'
+import { useMediaQuery } from '@/lib/useMediaQuery'
 import { htmlPortal } from '@/lib/world/htmlPortal'
 import { usePageWipe } from '@/components/site/PageWipe'
 
@@ -38,6 +40,8 @@ type MenuItem = { label: string; hint: string; action: () => void }
 export default function Home() {
   const { is3D, motionReduced } = useWorldMode()
   const navigate = usePageWipe()
+  // Wide screens play the arcade in a panel beside the title; smaller ones get a menu item.
+  const arcadePanel = useMediaQuery(ARCADE_PANEL_QUERY)
   const shakeRef = useRef<HTMLDivElement>(null)
   const fpsRef = useRef<HTMLSpanElement>(null)
   // Score lives in refs and is written straight to the DOM, so a hit doesn't re-render the page.
@@ -65,6 +69,7 @@ export default function Home() {
   const items: MenuItem[] = useMemo(
     () => [
       ...(motionReduced ? [] : [{ label: 'Play', hint: 'Walk the world', action: () => navigate('/', { world: true }) }]),
+      ...(arcadePanel ? [] : [{ label: 'Play 2D', hint: 'Arcade', action: () => navigate('/arcade') }]),
       { label: 'Projects', hint: 'Level select', action: () => navigate('/dev') },
       { label: 'About', hint: 'Player profile', action: () => navigate('/about') },
       {
@@ -73,8 +78,10 @@ export default function Home() {
         action: () => window.open('https://github.com/RickBr0wn', '_blank', 'noopener,noreferrer'),
       },
     ],
-    [motionReduced, navigate],
+    [motionReduced, arcadePanel, navigate],
   )
+  // The menu can shrink when the window widens past the panel breakpoint.
+  const current = Math.min(selected, items.length - 1)
 
   const shake = useCallback((strength: number) => {
     const s = strength
@@ -121,18 +128,18 @@ export default function Home() {
       const key = e.key.toLowerCase()
       if (key === 'arrowdown' || key === 's') {
         e.preventDefault()
-        setSelected(i => (i + 1) % items.length)
+        setSelected((current + 1) % items.length)
       } else if (key === 'arrowup' || key === 'w') {
         e.preventDefault()
-        setSelected(i => (i - 1 + items.length) % items.length)
+        setSelected((current - 1 + items.length) % items.length)
       } else if (key === 'enter' && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault()
-        items[selected]?.action()
+        items[current]?.action()
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [is3D, items, selected])
+  }, [is3D, items, current])
 
   // Stays mounted across title and world, so 3D labels can always clean up (see htmlPortal).
   const labelLayer = (
@@ -227,7 +234,7 @@ export default function Home() {
 
             <nav aria-label="Main menu" className="mt-[5vh] flex flex-col items-start">
               {items.map((item, i) => {
-                const active = i === selected
+                const active = i === current
                 return (
                   <button
                     key={item.label}
@@ -266,6 +273,24 @@ export default function Home() {
               })}
             </nav>
           </main>
+
+          {arcadePanel && (
+            // A wrapper centres the panel in the space right of the title. It can't be done on the
+            // panel itself: kin-in animates transform.
+            <div className="pointer-events-none absolute inset-y-0 left-[55%] right-12 flex items-center justify-center">
+              <aside
+                aria-label="Arcade"
+                className="kin-in pointer-events-auto w-[clamp(320px,32vw,480px)] h-[min(72vh,640px)] flex flex-col bg-ink border border-volt/40 shadow-[0_0_40px_rgba(212,255,58,0.08)]"
+                style={{ animationDelay: '700ms' }}
+              >
+                <Arcade className="flex-1" />
+                <p className="border-t border-volt/20 px-4 py-2 font-mono text-[10px] tracking-[0.25em] uppercase text-bone/40 flex justify-between">
+                  <span>← → move</span>
+                  <span>Space fire</span>
+                </p>
+              </aside>
+            </div>
+          )}
 
           <footer className="flex items-end justify-between font-mono text-[11px] tracking-[0.25em] uppercase text-bone/40">
             <span className="hidden md:inline">▲▼ select · Enter confirm{!motionReduced && ' · shoot the ships'}</span>
