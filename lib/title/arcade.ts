@@ -3,10 +3,10 @@
 // component scales that to whatever box it is given. Plain data plus canvas draw calls.
 
 export const ARCADE_W = 200
-export const ARCADE_H = 260
+export const ARCADE_H = 250
 
 // '#' = hull, 'o' = lights (they blink), '.' = empty. Scout and saucer match the title's ships.
-const SPRITES = {
+export const SPRITES = {
   scout: ['....#....', '...###...', '..##o##..', '#########', '..##.##..', '.#.....#.'],
   saucer: ['...ooooo...', '..ooooooo..', '.#########.', '###o#o#o###', '.#########.', '..#.....#..'],
   drone: ['..#####..', '.##o#o##.', '#########', '#.#####.#', '.#.....#.', '#.......#'],
@@ -29,12 +29,12 @@ const STEP_X = 2
 const DROP_Y = 6
 const MARGIN = 4
 
-const PLAYER_Y = ARCADE_H - 26
+const PLAYER_Y = ARCADE_H - 16
 const PLAYER_SPEED = 95
 const SHOT_SPEED = 250
 const BOMB_SPEED = 85
-const GROUND_Y = ARCADE_H - 14
-const SHIELD_Y = ARCADE_H - 56
+const GROUND_Y = ARCADE_H - 6
+const SHIELD_Y = ARCADE_H - 46
 const BLOCK = 2
 
 type Invader = { kind: Kind; col: number; row: number; alive: boolean }
@@ -45,6 +45,9 @@ type Mother = { x: number; vx: number; points: number }
 type Shield = { x: number; y: number; cells: boolean[][] }
 
 export type ArcadeState = 'ready' | 'playing' | 'dying' | 'over'
+
+/** What the page shows around the canvas: the HUD and the start, wave and game over overlays. */
+export type ArcadeSnapshot = { state: ArcadeState; score: number; hi: number; lives: number; wave: number }
 
 export type ArcadeInput = {
   left: boolean
@@ -70,13 +73,13 @@ interface ArcadeOptions {
   fontFamily: string
   hiScore: number
   onHiScore: (score: number) => void
-  /** Text that tells the player how to start, e.g. PRESS SPACE or TAP TO PLAY. */
-  startPrompt: string
+  /** Called whenever anything in ArcadeSnapshot changes. */
+  onChange: (snapshot: ArcadeSnapshot) => void
   /** Reduced motion: the attract screen holds still and lights don't blink. */
   calm: boolean
 }
 
-export function createArcade({ fontFamily, hiScore, onHiScore, startPrompt, calm }: ArcadeOptions) {
+export function createArcade({ fontFamily, hiScore, onHiScore, onChange, calm }: ArcadeOptions) {
   let state: ArcadeState = 'ready'
   let score = 0
   let hi = hiScore
@@ -84,7 +87,6 @@ export function createArcade({ fontFamily, hiScore, onHiScore, startPrompt, calm
   let wave = 1
   let time = 0
   let stateTime = 0
-  let bannerTime = 0
 
   let invaders: Invader[] = []
   let ox = 0
@@ -110,7 +112,7 @@ export function createArcade({ fontFamily, hiScore, onHiScore, startPrompt, calm
     })
     const width = (COLS - 1) * PITCH_X + CELL_W
     ox = (ARCADE_W - width) / 2
-    oy = 30 + Math.min((wave - 1) * 6, 36)
+    oy = 26 + Math.min((wave - 1) * 6, 36)
     dir = 1
     stepIn = 0.5
   }
@@ -130,6 +132,17 @@ export function createArcade({ fontFamily, hiScore, onHiScore, startPrompt, calm
   }
 
   reset()
+
+  // Report to the page only when something it shows has changed.
+  let reported = ''
+  const report = () => {
+    const snap: ArcadeSnapshot = { state, score, hi, lives, wave }
+    const key = JSON.stringify(snap)
+    if (key !== reported) {
+      reported = key
+      onChange(snap)
+    }
+  }
 
   // Top-left corner of an invader's cell; narrower sprites sit centred in the cell.
   const invaderBox = (inv: Invader) => {
@@ -205,8 +218,8 @@ export function createArcade({ fontFamily, hiScore, onHiScore, startPrompt, calm
       reset()
       state = 'playing'
       stateTime = 0
-      bannerTime = 1.2
     }
+    report()
   }
 
   const stepFormation = (dt: number, attract: boolean) => {
@@ -215,9 +228,12 @@ export function createArcade({ fontFamily, hiScore, onHiScore, startPrompt, calm
     stepIn -= dt
     if (stepIn > 0) return
 
-    // Fewer invaders march faster, and each wave starts quicker than the last.
+    // Fewer invaders march faster, and each wave starts quicker than the last. Squaring the
+    // fraction left makes the speed-up sharpen as the formation thins: half left steps about
+    // twice as often as a full one would suggest. The 0.035 s floor caps the last few at about
+    // 55 units a second, still slower than the player's ship, so they stay catchable.
     const left = invaders.length ? alive.length / invaders.length : 0
-    stepIn = (0.016 + 0.55 * left) * Math.pow(0.88, wave - 1) * (attract ? 1.4 : 1)
+    stepIn = (0.035 + 0.55 * left * left) * Math.pow(0.88, wave - 1) * (attract ? 1.4 : 1)
     frame ^= 1
 
     let minX = Infinity
@@ -239,7 +255,6 @@ export function createArcade({ fontFamily, hiScore, onHiScore, startPrompt, calm
   const update = (dt: number, input: ArcadeInput) => {
     time += dt
     stateTime += dt
-    bannerTime = Math.max(0, bannerTime - dt)
 
     if (state === 'ready' || state === 'over') {
       if (!calm) stepFormation(dt, true)
@@ -303,7 +318,7 @@ export function createArcade({ fontFamily, hiScore, onHiScore, startPrompt, calm
 
     if (shot) {
       shot.y -= SHOT_SPEED * dt
-      let spent = shot.y < 16
+      let spent = shot.y < 2
       if (!spent && chipShield(shot.x, shot.y)) spent = true
       if (!spent && mother) {
         const s = size('mother')
@@ -371,7 +386,6 @@ export function createArcade({ fontFamily, hiScore, onHiScore, startPrompt, calm
         formation()
         bombs = []
         shot = null
-        bannerTime = 1.2
       }
     }
 
@@ -394,6 +408,8 @@ export function createArcade({ fontFamily, hiScore, onHiScore, startPrompt, calm
       p.y -= 10 * dt
       if (p.life <= 0) popups.splice(i, 1)
     }
+
+    report()
   }
 
   const sprite = (ctx: CanvasRenderingContext2D, kind: Kind, x: number, y: number, alt = false) => {
@@ -419,6 +435,11 @@ export function createArcade({ fontFamily, hiScore, onHiScore, startPrompt, calm
   }
 
   const draw = (ctx: CanvasRenderingContext2D) => {
+    // Clip to the play area, so ships entering from the side don't show outside it.
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(0, 0, ARCADE_W, ARCADE_H)
+    ctx.clip()
     ctx.fillStyle = '#0b0b0d'
     ctx.fillRect(0, 0, ARCADE_W, ARCADE_H)
     ctx.textBaseline = 'middle'
@@ -465,56 +486,13 @@ export function createArcade({ fontFamily, hiScore, onHiScore, startPrompt, calm
     }
     ctx.globalAlpha = 1
 
-    // Ground line and HUD.
-    ctx.fillStyle = VOLT
-    ctx.globalAlpha = 0.6
-    ctx.fillRect(0, GROUND_Y, ARCADE_W, 0.5)
-    ctx.globalAlpha = 1
-
-    const pad = (n: number) => String(n).padStart(6, '0')
-    ctx.fillStyle = 'rgba(242, 241, 236, 0.6)'
-    text(ctx, 'SCORE', 6, 7, 5, 'left')
-    text(ctx, 'HI', ARCADE_W - 6, 7, 5, 'right')
-    ctx.fillStyle = VOLT
-    text(ctx, pad(score), 30, 7, 5, 'left')
-    ctx.fillStyle = BONE
-    text(ctx, pad(hi), ARCADE_W - 16, 7, 5, 'right')
-
-    for (let i = 0; i < Math.max(0, lives - (state === 'playing' || state === 'dying' ? 1 : 0)); i++) {
-      ctx.save()
-      ctx.globalAlpha = 0.7
-      sprite(ctx, 'player', 6 + i * 14, GROUND_Y + 4)
-      ctx.restore()
-    }
-    ctx.fillStyle = 'rgba(242, 241, 236, 0.6)'
-    text(ctx, `WAVE ${wave}`, ARCADE_W - 6, GROUND_Y + 7, 5, 'right')
-
     ctx.fillStyle = VOLT
     for (const p of popups) {
       ctx.globalAlpha = Math.min(1, p.life)
       text(ctx, p.text, p.x, p.y, 5, 'center')
     }
     ctx.globalAlpha = 1
-
-    const blinkOn = calm || Math.floor(time * 2) % 2 === 0
-    if (state === 'ready') {
-      ctx.fillStyle = 'rgba(11, 11, 13, 0.7)'
-      ctx.fillRect(0, ARCADE_H / 2 + 2, ARCADE_W, 34)
-      ctx.fillStyle = VOLT
-      text(ctx, 'DEFEND THE GRID', ARCADE_W / 2, ARCADE_H / 2 + 12, 9, 'center')
-      ctx.fillStyle = BONE
-      if (blinkOn) text(ctx, startPrompt, ARCADE_W / 2, ARCADE_H / 2 + 27, 6, 'center')
-    } else if (state === 'over') {
-      ctx.fillStyle = 'rgba(11, 11, 13, 0.7)'
-      ctx.fillRect(0, ARCADE_H / 2 + 2, ARCADE_W, 34)
-      ctx.fillStyle = VOLT
-      text(ctx, 'GAME OVER', ARCADE_W / 2, ARCADE_H / 2 + 12, 11, 'center')
-      ctx.fillStyle = BONE
-      if (stateTime > 1 && blinkOn) text(ctx, startPrompt, ARCADE_W / 2, ARCADE_H / 2 + 27, 6, 'center')
-    } else if (bannerTime > 0) {
-      ctx.fillStyle = VOLT
-      text(ctx, `WAVE ${wave}`, ARCADE_W / 2, ARCADE_H / 2 + 20, 10, 'center')
-    }
+    ctx.restore()
   }
 
   return {

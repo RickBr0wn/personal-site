@@ -280,14 +280,10 @@ export default function Home() {
             <div className="pointer-events-none absolute inset-y-0 left-[55%] right-12 flex items-center justify-center">
               <aside
                 aria-label="Arcade"
-                className="kin-in pointer-events-auto w-[clamp(320px,32vw,480px)] h-[min(72vh,640px)] flex flex-col bg-ink border border-volt/40 shadow-[0_0_40px_rgba(212,255,58,0.08)]"
+                className="kin-in pointer-events-auto w-[clamp(300px,min(30vw,calc((78vh-90px)*0.8)),460px)]"
                 style={{ animationDelay: '700ms' }}
               >
-                <Arcade className="flex-1" />
-                <p className="border-t border-volt/20 px-4 py-2 font-mono text-[10px] tracking-[0.25em] uppercase text-bone/40 flex justify-between">
-                  <span>← → move</span>
-                  <span>Space fire</span>
-                </p>
+                <Arcade />
               </aside>
             </div>
           )}
