@@ -167,6 +167,8 @@ export default function KineticField({ onBurst, onScore, fpsRef }: KineticFieldP
     }
 
     const handleDown = (e: PointerEvent) => {
+      // Clicks in the arcade panel belong to that game; the ships fly behind it.
+      if (e.target instanceof Element && e.target.closest('[data-arcade]')) return
       const points = aliens.hit(e.clientX, e.clientY)
       if (points > 0) onScoreRef.current?.(points)
       for (let i = 0; i < (points ? 60 : 36); i++) {

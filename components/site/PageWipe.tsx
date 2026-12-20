@@ -29,6 +29,8 @@ type WipeFrom = 'right' | 'left' | 'bottom' | 'top'
  * travel, so going right on the map brings the new page in from the right, and going back
  * reverses it. Title ⇄ Projects, the most common trip, is a clean left/right pair.
  *
+ *   [ Arcade ]
+ *       ⇅
  *   [ Title ] ⇄ [ Projects ] ⇄ [ About ]
  *       ⇅
  *   [ 3D world ]
@@ -37,6 +39,7 @@ const MAP: Record<string, { x: number; y: number }> = {
   '/': { x: 0, y: 0 },
   '/dev': { x: 1, y: 0 },
   '/about': { x: 2, y: 0 },
+  '/arcade': { x: 0, y: -1 },
 }
 const WORLD = { x: 0, y: 1 }
 
