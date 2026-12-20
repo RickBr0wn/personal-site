@@ -1,3 +1,6 @@
+import type { Obstacle } from '@/lib/world/collision'
+import { ELEVATED_PLATFORM, stepsFootprint } from '@/lib/world/dioramaGeometry'
+
 export const PROXIMITY_RADIUS = 2.5
 
 export type ProjectNodeData = {
@@ -15,6 +18,8 @@ export type ProjectNodeData = {
   stack: string[]
   /** False for private repos: their links would 404 for visitors, so the card hides them. */
   publicSource: boolean
+  /** Raised on a platform with front steps (see DioramaBase). The steps are solid too. */
+  elevated?: boolean
   /** Longer write-up for the projects page. Nodes without one are world-only (hubs). */
   description?: string
   year?: string
@@ -52,6 +57,7 @@ export const WORLD_NODES: ProjectNodeData[] = [
   },
   {
     id: 'hackshell',
+    elevated: true,
     description: 'Managed Kali Linux boxes for HTB and CTF players. Browser terminal plus SSH via Tailscale, no local setup required.',
     year: '2026',
     kind: 'Web',
@@ -80,6 +86,7 @@ export const WORLD_NODES: ProjectNodeData[] = [
   },
   {
     id: 'claynote',
+    elevated: true,
     description: 'iOS app for tracking pottery pieces through the making process, from first throw to final glaze.',
     year: '2026',
     kind: 'iOS',
@@ -150,10 +157,33 @@ const PLAYER_RADIUS = 0.35
  * 1.5 covers the widest diorama platform (3 x 3), and stays inside the level
  * trigger, so walking up to a project still opens its card.
  */
-export const OBSTACLES: { x: number; z: number; r: number }[] = [
-  ...WORLD_NODES.map(n => ({ x: n.position[0], z: n.position[2], r: 1.5 + PLAYER_RADIUS })),
-  { x: MONUMENT_POSITION[0], z: MONUMENT_POSITION[2], r: 1.5 + PLAYER_RADIUS },
+export const OBSTACLES: Obstacle[] = [
+  ...WORLD_NODES.map(n => ({ kind: 'circle' as const, x: n.position[0], z: n.position[2], r: 1.5 + PLAYER_RADIUS })),
+  // A raised diorama's front steps stick out past its circle, so they get a box of their own.
+  ...WORLD_NODES.filter(n => n.elevated).map(n => {
+    const steps = stepsFootprint(ELEVATED_PLATFORM, ELEVATED_PLATFORM)
+    const [x, , z] = n.position
+    return {
+      kind: 'box' as const,
+      minX: x - steps.halfX,
+      maxX: x + steps.halfX,
+      minZ: z + steps.zMin,
+      maxZ: z + steps.zMax,
+      pad: PLAYER_RADIUS,
+    }
+  }),
+  { kind: 'circle', x: MONUMENT_POSITION[0], z: MONUMENT_POSITION[2], r: 1.5 + PLAYER_RADIUS },
 ]
+
+/**
+ * How close the player must be to a project's centre to open its card. Raised
+ * dioramas need more, because their solid steps stop the player further out.
+ */
+export function triggerRadius(node: ProjectNodeData) {
+  if (!node.elevated) return PROXIMITY_RADIUS
+  const steps = stepsFootprint(ELEVATED_PLATFORM, ELEVATED_PLATFORM)
+  return steps.zMax + PLAYER_RADIUS + 0.15
+}
 
 /** One chip per project, so the count matches the speech lines. */
 export const CHIP_COUNT = WORLD_NODES.length
@@ -162,7 +192,7 @@ export const CHIP_COUNT = WORLD_NODES.length
 // bubble and a level card opening at the same moment fight for attention.
 const STAGE_HALF = 17.5 // inside the fence, with room to turn
 const SPAWN_CLEARANCE = 4
-const LEVEL_CLEARANCE = PROXIMITY_RADIUS + 2 // trigger, plus pickup reach and a margin
+const LEVEL_CLEARANCE = 2 // beyond each project's trigger: pickup reach plus a margin
 const MONUMENT_CLEARANCE = 2.5
 const CHIP_SPACING = 5
 
@@ -180,7 +210,7 @@ export function scatterChips(random: () => number = Math.random): CollectibleDat
       const clear =
         Math.hypot(x, z) >= SPAWN_CLEARANCE &&
         Math.hypot(x - MONUMENT_POSITION[0], z - MONUMENT_POSITION[2]) >= MONUMENT_CLEARANCE &&
-        WORLD_NODES.every(n => Math.hypot(x - n.position[0], z - n.position[2]) >= LEVEL_CLEARANCE) &&
+        WORLD_NODES.every(n => Math.hypot(x - n.position[0], z - n.position[2]) >= triggerRadius(n) + LEVEL_CLEARANCE) &&
         placed.every(([px, pz]) => Math.hypot(x - px, z - pz) >= spacing)
       if (clear) placed.push([x, z])
     }

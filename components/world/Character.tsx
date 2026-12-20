@@ -10,6 +10,7 @@ import { FENCE_HALF } from './Fence'
 import { feel, addTrauma, emitDust, damp } from '@/lib/world/feel'
 import Avatar, { createPose, GroundRing } from './Avatar'
 import { OBSTACLES } from './worldConfig'
+import { pushOut } from '@/lib/world/collision'
 
 // Movement tuning. Speeds are world units per second; rates are per-second
 // smoothing constants fed to damp(), so the feel is the same at any frame rate.
@@ -85,14 +86,16 @@ export default function Character({ characterRef, walkTarget, dashRequest }: Cha
     } else if (walkTarget.current) {
       // A target inside something solid (say, a click on a project) becomes the
       // nearest point on its edge, on the side the character is coming from.
+      const t = walkTarget.current
       for (const o of OBSTACLES) {
-        const t = walkTarget.current
-        if (Math.hypot(t.x - o.x, t.z - o.z) >= o.r) continue
+        if (o.kind !== 'circle' || Math.hypot(t.x - o.x, t.z - o.z) >= o.r) continue
         const dx = char.position.x - o.x
         const dz = char.position.z - o.z
         const dist = Math.hypot(dx, dz) || 1
         t.set(o.x + (dx / dist) * (o.r + 0.05), 0, o.z + (dz / dist) * (o.r + 0.05))
       }
+      // Then nudge it clear of anything else, such as a raised diorama's steps.
+      for (const o of OBSTACLES) pushOut(t, o)
       _toTarget.copy(walkTarget.current).sub(char.position)
       _toTarget.y = 0
       const dist = _toTarget.length()
@@ -148,18 +151,12 @@ export default function Character({ characterRef, walkTarget, dashRequest }: Cha
     // Projects and the monument are solid: push back out to the edge, and drop the
     // part of the velocity heading inwards so the character slides round instead of sticking.
     for (const o of OBSTACLES) {
-      const dx = char.position.x - o.x
-      const dz = char.position.z - o.z
-      const dist = Math.hypot(dx, dz)
-      if (dist >= o.r) continue
-      const nx = dist > 1e-4 ? dx / dist : 0
-      const nz = dist > 1e-4 ? dz / dist : 1
-      char.position.x = o.x + nx * o.r
-      char.position.z = o.z + nz * o.r
-      const inward = v.x * nx + v.z * nz
+      const hit = pushOut(char.position, o)
+      if (!hit) continue
+      const inward = v.x * hit.nx + v.z * hit.nz
       if (inward < 0) {
-        v.x -= nx * inward
-        v.z -= nz * inward
+        v.x -= hit.nx * inward
+        v.z -= hit.nz * inward
       }
     }
 

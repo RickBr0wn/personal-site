@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import type { Group } from 'three'
 import { toonGradientMap as gradientMap } from '@/lib/world/toonGradient'
 import { applyStageTheme } from '@/lib/world/stageTheme'
+import { PLATFORM_HEIGHT, STEP_COUNT, STEP_DEPTH, STEP_WIDTH_RATIO } from '@/lib/world/dioramaGeometry'
 import { WORLD } from '@/lib/world/palette'
 
 interface DioramaBaseProps {
@@ -12,11 +13,8 @@ interface DioramaBaseProps {
   children: React.ReactNode
 }
 
-const PLATFORM_HEIGHT = 0.4
 const PLATFORM_COLOR = WORLD.platform
 const STEP_COLOR = WORLD.platformStep
-const STEP_COUNT = 3
-const STEP_DEPTH = 0.5
 
 export default function DioramaBase({
   position,
@@ -45,7 +43,7 @@ export default function DioramaBase({
             const stepZ = depth / 2 + STEP_DEPTH * i + STEP_DEPTH / 2
             return (
               <mesh key={i} position={[0, stepHeight / 2, stepZ]} receiveShadow castShadow>
-                <boxGeometry args={[width * 0.6, stepHeight, STEP_DEPTH]} />
+                <boxGeometry args={[width * STEP_WIDTH_RATIO, stepHeight, STEP_DEPTH]} />
                 <meshToonMaterial color={STEP_COLOR} gradientMap={gradientMap} />
               </mesh>
             )
