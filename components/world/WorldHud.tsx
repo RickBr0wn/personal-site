@@ -1,0 +1,49 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { COLLECTIBLES } from './worldConfig'
+import { useGame } from '@/lib/world/gameState'
+
+const TOTAL = COLLECTIBLES.length
+
+/** Collectible counter, plus a banner when the last chip is found. */
+export default function WorldHud() {
+  const found = useGame(s => s.collected.length)
+  const complete = found === TOTAL
+  const [banner, setBanner] = useState(false)
+
+  useEffect(() => {
+    if (!complete) return
+    setBanner(true)
+    const id = setTimeout(() => setBanner(false), 5000)
+    return () => clearTimeout(id)
+  }, [complete])
+
+  return (
+    <>
+      <div className="fixed top-5 left-5 z-30 bg-ink/85 border-l-[3px] border-volt px-4 py-2 font-mono text-[11px] tracking-[0.25em] uppercase text-bone pointer-events-none">
+        Data <span className="text-volt tabular-nums">{found}</span>/{TOTAL}
+        {complete && <span className="ml-3 text-volt">100%</span>}
+      </div>
+
+      {complete && (
+        <a
+          href="mailto:info@rickbrown.co.uk"
+          className="fixed top-[3.6rem] left-5 z-30 font-mono text-[10px] tracking-[0.25em] uppercase text-bone/60 hover:text-volt transition-colors"
+        >
+          Say hi: info@rickbrown.co.uk
+        </a>
+      )}
+
+      {banner && (
+        <div
+          role="status"
+          className="world-banner fixed z-50 top-1/4 left-1/2 -translate-x-1/2 text-center pointer-events-none"
+        >
+          <p className="font-mono text-xs tracking-[0.35em] uppercase text-volt">All data found</p>
+          <p className="font-display uppercase text-[clamp(3rem,10vw,7rem)] leading-none text-bone">Thanks for playing</p>
+        </div>
+      )}
+    </>
+  )
+}

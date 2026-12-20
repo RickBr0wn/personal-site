@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
+import { htmlPortal } from '@/lib/world/htmlPortal'
 import * as THREE from 'three'
 import type { Group } from 'three'
 
@@ -19,7 +20,7 @@ export default function SpeechBubble({ characterRef, line }: SpeechBubbleProps) 
 
   return (
     <group ref={groupRef}>
-      <Html position={[0, 3, 0]} center zIndexRange={[20, 0]}>
+      <Html position={[0, 3, 0]} center zIndexRange={[20, 0]} portal={htmlPortal}>
         <div style={{ position: 'relative', pointerEvents: 'none' }}>
           <div
             style={{

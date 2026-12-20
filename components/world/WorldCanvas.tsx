@@ -9,9 +9,11 @@ import type { Group } from 'three'
 import Floor from './Floor'
 import Character from './Character'
 import CameraRig from './CameraRig'
-import SpeechNode from './SpeechNode'
+import Collectible from './Collectible'
 import SpeechBubble from './SpeechBubble'
-import { WORLD_NODES, SPEECH_NODES, SPEECH_LINES } from './worldConfig'
+import { WORLD_NODES, COLLECTIBLES, SPEECH_LINES } from './worldConfig'
+import { game } from '@/lib/world/gameState'
+import { feel } from '@/lib/world/feel'
 import Trees from './Trees'
 import Rocks from './Rocks'
 import Fence from './Fence'
@@ -33,17 +35,12 @@ const keyMap = [
   { name: 'dash', keys: ['Space', 'ShiftLeft', 'ShiftRight'] },
 ]
 
-const shuffled = [...SPEECH_LINES].sort(() => Math.random() - 0.5)
-
 export default function WorldCanvas() {
   const characterRef = useRef<Group>(null)
   const walkTarget = useRef<THREE.Vector3 | null>(null)
   const dashRequest = useRef(false)
   const [activeSpeechLine, setActiveSpeechLine] = useState<string | null>(null)
-  const speechQueue = useRef<string[]>(shuffled)
-  const speechIndex = useRef(0)
   const speechTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const isBubbleActive = useRef(false)
   // Bloom is a full-screen pass; skip it on touch devices to protect phone frame rates.
   const [effects] = useState(() => !window.matchMedia('(pointer: coarse)').matches)
 
@@ -61,23 +58,24 @@ export default function WorldCanvas() {
     walkTarget.current = pos
   }
 
+  // Leaving the world resets the run, so re-entering starts a fresh hunt.
   useEffect(() => {
-    return () => { if (speechTimeout.current) clearTimeout(speechTimeout.current) }
+    return () => {
+      if (speechTimeout.current) clearTimeout(speechTimeout.current)
+      game.reset()
+      feel.focus = null
+    }
   }, [])
 
-  const handleSpeechTrigger = useCallback(() => {
-    if (isBubbleActive.current) return
-    if (speechIndex.current >= speechQueue.current.length) {
-      speechQueue.current = [...SPEECH_LINES].sort(() => Math.random() - 0.5)
-      speechIndex.current = 0
-    }
-    const line = speechQueue.current[speechIndex.current++]
-    isBubbleActive.current = true
-    setActiveSpeechLine(line)
-    speechTimeout.current = setTimeout(() => {
+  const showLine = useCallback((line: string) => {
+    if (speechTimeout.current) clearTimeout(speechTimeout.current)
+    // The final chip triggers the completion banner instead, which would sit on top of a bubble.
+    if (game.get().collected.length === COLLECTIBLES.length) {
       setActiveSpeechLine(null)
-      isBubbleActive.current = false
-    }, 4000)
+      return
+    }
+    setActiveSpeechLine(line)
+    speechTimeout.current = setTimeout(() => setActiveSpeechLine(null), 4500)
   }, [])
 
   return (
@@ -130,12 +128,12 @@ export default function WorldCanvas() {
             />
           )
         })}
-        {SPEECH_NODES.map(node => (
-          <SpeechNode
-            key={node.id}
-            node={node}
+        {COLLECTIBLES.map((chip, i) => (
+          <Collectible
+            key={chip.id}
+            data={chip}
             characterRef={characterRef}
-            onTrigger={handleSpeechTrigger}
+            onCollect={() => showLine(SPEECH_LINES[i])}
           />
         ))}
         {activeSpeechLine && (

@@ -1,9 +1,10 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import type { ThreeEvent } from '@react-three/fiber'
 import type { Group } from 'three'
 import type { ProjectNodeData } from '../worldConfig'
-import ProjectPanel from '../ProjectPanel'
+import { game } from '@/lib/world/gameState'
+import { feel } from '@/lib/world/feel'
 import { useProximityTrigger } from './useProximityTrigger'
 import PillLabel from './PillLabel'
 import Beacon from './Beacon'
@@ -31,6 +32,17 @@ export default function DioramaHeroProp({
   const nodePos = useMemo(() => new THREE.Vector3(...node.position), [node.position])
   const isNear = useProximityTrigger(nodePos, characterRef)
 
+  // Entering range opens this level's card and points the camera at it.
+  useEffect(() => {
+    if (!isNear) return
+    game.enterLevel(node.id)
+    feel.focus = { x: nodePos.x, z: nodePos.z }
+    return () => {
+      game.leaveLevel(node.id)
+      if (feel.focus?.x === nodePos.x && feel.focus?.z === nodePos.z) feel.focus = null
+    }
+  }, [isNear, node.id, nodePos])
+
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation()
     onWalkTo(nodePos.clone())
@@ -41,7 +53,6 @@ export default function DioramaHeroProp({
       {children}
       <Beacon active={isNear} />
       <PillLabel position={[0, labelHeight, 0]} text={node.label} active={isNear} />
-      {isNear && <ProjectPanel node={node} />}
     </group>
   )
 }

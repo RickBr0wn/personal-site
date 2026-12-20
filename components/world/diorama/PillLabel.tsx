@@ -1,4 +1,5 @@
 import { Html } from '@react-three/drei'
+import { htmlPortal } from '@/lib/world/htmlPortal'
 
 interface PillLabelProps {
   position?: [number, number, number]
@@ -8,7 +9,7 @@ interface PillLabelProps {
 
 export default function PillLabel({ position = [0, 0, 0], text, active = false }: PillLabelProps) {
   return (
-    <Html position={position} center zIndexRange={[10, 0]}>
+    <Html position={position} center zIndexRange={[10, 0]} portal={htmlPortal}>
       <div
         style={{
           background: active ? '#d4ff3a' : 'rgba(11, 11, 13, 0.85)',
