@@ -8,7 +8,7 @@ import type { Group } from 'three'
 import { usePlayerControls, type Controls } from './usePlayerControls'
 import { FENCE_HALF } from './Fence'
 import { feel, addTrauma, emitDust, damp } from '@/lib/world/feel'
-import Avatar, { createPose } from './Avatar'
+import Avatar, { createPose, GroundRing } from './Avatar'
 import { OBSTACLES } from './worldConfig'
 
 // Movement tuning. Speeds are world units per second; rates are per-second
@@ -217,6 +217,8 @@ export default function Character({ characterRef, walkTarget, dashRequest }: Cha
 
   return (
     <group ref={characterRef}>
+      {/* Outside the lean group, so turns and dashes never tip it into the floor. */}
+      <GroundRing />
       <group ref={leanRef}>
         <Avatar pose={pose} />
       </group>
