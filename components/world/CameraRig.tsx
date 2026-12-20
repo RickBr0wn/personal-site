@@ -29,6 +29,7 @@ export default function CameraRig({ characterRef }: CameraRigProps) {
   const lead = useRef(new THREE.Vector3()).current
   const focusBlend = useRef(0)
   const focusPoint = useRef(new THREE.Vector3()).current
+  const focusWide = useRef(0)
 
   useFrame(({ clock }, delta) => {
     if (!characterRef.current) return
@@ -41,20 +42,25 @@ export default function CameraRig({ characterRef }: CameraRigProps) {
     lead.lerp(_ahead, damp(3, dt))
 
     // Ease in toward an open level: frame the midpoint of player and project, a bit closer.
-    if (feel.focus) focusPoint.set(feel.focus.x, 0, feel.focus.z)
+    if (feel.focus) focusPoint.set(feel.focus.x, feel.focus.y ?? 0, feel.focus.z)
     focusBlend.current += ((feel.focus ? 1 : 0) - focusBlend.current) * damp(3, dt)
+    focusWide.current += ((feel.focus?.wide ? 1 : 0) - focusWide.current) * damp(2, dt)
     const fb = focusBlend.current
+    const wide = focusWide.current
+    // A wide focus (the finale) centres on the focus point rather than the midpoint.
+    const pull = 0.5 + wide * 0.35
 
     // Pull back a little at speed so running feels faster and you see further.
-    const distance = (1 + speedFactor * 0.12) * (1 - fb * 0.25)
+    const distance = (1 + speedFactor * 0.12) * (1 - fb * 0.25 + wide * 0.9)
     _targetPos.copy(CAMERA_OFFSET).multiplyScalar(distance).add(charPos).addScaledVector(lead, 0.6)
-    _targetPos.x += (focusPoint.x - charPos.x) * 0.5 * fb
-    _targetPos.z += (focusPoint.z - charPos.z) * 0.5 * fb
+    _targetPos.x += (focusPoint.x - charPos.x) * pull * fb
+    _targetPos.z += (focusPoint.z - charPos.z) * pull * fb
     camera.position.lerp(_targetPos, damp(FOLLOW_RATE, dt))
 
     _lookAt.set(charPos.x + lead.x, charPos.y + 1, charPos.z + lead.z)
-    _lookAt.x += (focusPoint.x - charPos.x) * 0.5 * fb
-    _lookAt.z += (focusPoint.z - charPos.z) * 0.5 * fb
+    _lookAt.x += (focusPoint.x - charPos.x) * pull * fb
+    _lookAt.z += (focusPoint.z - charPos.z) * pull * fb
+    _lookAt.y += focusPoint.y * 0.8 * fb
     camera.lookAt(_lookAt)
 
     // Trauma-based shake: strength is trauma squared, so small bumps stay subtle.

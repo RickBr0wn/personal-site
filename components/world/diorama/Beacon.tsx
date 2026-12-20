@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { VOLT_GLOW } from '@/lib/world/palette'
+import { beaconAnchors } from '@/lib/world/finale'
 
 const BEAM_BASE = 3.2 // starts above the label so it never cuts through the diorama
 const BEAM_HEIGHT = 10
@@ -9,13 +10,15 @@ const RING_RADIUS = 1.9
 const RISE_SECONDS = 1.1
 const BURST_SECONDS = 0.9
 const _world = new THREE.Vector3()
+// Where the finale's converging line leaves the beam: low enough to stay in frame.
+const ANCHOR_HEIGHT = BEAM_BASE + 2.5
 
 /**
  * Ground ring plus a sky beam. The beam starts off and shoots up, with a burst on the
  * ring, the first time the player reaches the project; after that it stays lit. So the
  * world gets brighter as it is explored.
  */
-export default function Beacon({ active, explored }: { active: boolean; explored: boolean }) {
+export default function Beacon({ id, active, explored }: { id: string; active: boolean; explored: boolean }) {
   // 0 = no beam, 1 = full beam. Null until the first frame, so progress saved from an
   // earlier visit starts lit rather than replaying the animation.
   const rise = useRef<number | null>(null)
@@ -29,6 +32,12 @@ export default function Beacon({ active, explored }: { active: boolean; explored
   useFrame(({ clock, camera }, dt) => {
     const t = clock.getElapsedTime()
     if (rise.current === null) rise.current = explored ? 1 : 0
+    if (ringRef.current) {
+      const anchor = beaconAnchors.get(id) ?? new THREE.Vector3()
+      ringRef.current.getWorldPosition(anchor)
+      anchor.y += ANCHOR_HEIGHT
+      beaconAnchors.set(id, anchor)
+    }
     if (explored && rise.current < 1) {
       if (rise.current === 0) burst.current = 0
       rise.current = Math.min(1, rise.current + dt / RISE_SECONDS)

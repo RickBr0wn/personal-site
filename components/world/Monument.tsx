@@ -5,8 +5,9 @@ import type { Group } from 'three'
 import { toonGradientMap as gradientMap } from '@/lib/world/toonGradient'
 import { WORLD, VOLT_GLOW } from '@/lib/world/palette'
 import { MONUMENT_POSITION } from './worldConfig'
+import { finaleFx } from '@/lib/world/finale'
 
-const CORE_HEIGHT = 5
+export const CORE_HEIGHT = 5
 
 // Stepped plinth, widest at the bottom; y is each step's base.
 const STEPS = [
@@ -24,8 +25,11 @@ export default function Monument() {
 
   useFrame(({ clock }, delta) => {
     if (!core.current) return
-    core.current.rotation.y += delta * 0.25
-    core.current.rotation.x += delta * 0.1
+    // The finale spins the core up to a blur and swells it.
+    const boost = 1 + finaleFx.spin * 30
+    core.current.rotation.y += delta * 0.25 * boost
+    core.current.rotation.x += delta * 0.1 * boost
+    core.current.scale.setScalar(1 + finaleFx.spin * 0.35)
     core.current.position.y = CORE_HEIGHT + Math.sin(clock.getElapsedTime() * 0.8) * 0.25
   })
 

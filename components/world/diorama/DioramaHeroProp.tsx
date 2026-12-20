@@ -53,7 +53,7 @@ export default function DioramaHeroProp({
   return (
     <group onClick={handleClick}>
       {children}
-      <Beacon active={isNear} explored={explored} />
+      <Beacon id={node.id} active={isNear} explored={explored} />
       <PillLabel position={[0, labelHeight, 0]} text={node.label} active={isNear} />
     </group>
   )

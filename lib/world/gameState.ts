@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { CHIP_COUNT, WORLD_NODES } from '@/components/world/worldConfig'
 
 // Game state shared between the 3D scene (which detects events) and the DOM
 // overlays (level card, HUD), which live outside the <Canvas>. A tiny store with
@@ -14,13 +15,55 @@ export type GameState = {
   lives: number
   /** Ids of projects the player has reached, whose beams are lit. Persisted across visits. */
   explored: readonly string[]
+  /** Times a patrol bot caught the player this run. */
+  caught: number
+  /** performance.now() when the run started and when it was completed, for the end card. */
+  startedAt: number
+  finishedAt: number | null
+  /**
+   * playing: normal play. finale: both goals done, the monument sequence is running.
+   * ended: the end card is showing. free: card dismissed, wandering a finished world.
+   */
+  phase: 'playing' | 'finale' | 'ended' | 'free'
+  /** A short banner for finishing one of the two goals, cleared by the HUD. */
+  cheer: { title: string; line: string } | null
 }
+
+export type Phase = GameState['phase']
 
 export const MAX_LIVES = 3
 
 const EXPLORED_KEY = 'world-explored'
 
-const initial: GameState = { level: null, collected: [], lives: MAX_LIVES, explored: [] }
+const initial: GameState = {
+  level: null,
+  collected: [],
+  lives: MAX_LIVES,
+  explored: [],
+  caught: 0,
+  startedAt: 0,
+  finishedAt: null,
+  phase: 'playing',
+  cheer: null,
+}
+
+const chipsDone = (s: GameState) => s.collected.length >= CHIP_COUNT
+const beamsDone = (s: GameState) => WORLD_NODES.every(n => s.explored.includes(n.id))
+/** Both goals of the run: every data chip found and every project beam lit. */
+export const runComplete = (s: GameState) => chipsDone(s) && beamsDone(s)
+export const exploredCount = (s: GameState) => WORLD_NODES.filter(n => s.explored.includes(n.id)).length
+
+/** After a goal moves on, start the finale if the run is now complete, or cheer the goal just finished. */
+function afterProgress(before: GameState) {
+  if (state.phase !== 'playing') return
+  if (runComplete(state)) {
+    set({ phase: 'finale', finishedAt: performance.now(), cheer: null })
+  } else if (chipsDone(state) && !chipsDone(before)) {
+    set({ cheer: { title: 'All data found', line: 'Now light every project' } })
+  } else if (beamsDone(state) && !beamsDone(before)) {
+    set({ cheer: { title: 'Every project lit', line: 'Now find the data' } })
+  }
+}
 
 // Explored projects outlive the run, so read them once on the client. On the server this
 // stays empty, which is also the hydration snapshot below.
@@ -58,11 +101,16 @@ export const game = {
     if (state.level === id) set({ level: null })
   },
   collect(id: string) {
-    if (!state.collected.includes(id)) set({ collected: [...state.collected, id] })
+    if (state.collected.includes(id)) return
+    const before = state
+    set({ collected: [...state.collected, id] })
+    afterProgress(before)
   },
   explore(id: string) {
     if (state.explored.includes(id)) return
+    const before = state
     set({ explored: [...state.explored, id] })
+    afterProgress(before)
     try {
       localStorage.setItem(EXPLORED_KEY, JSON.stringify(state.explored))
     } catch {
@@ -75,8 +123,23 @@ export const game = {
    */
   loseLife(): boolean {
     const left = state.lives - 1
-    set({ lives: left > 0 ? left : MAX_LIVES })
+    set({ lives: left > 0 ? left : MAX_LIVES, caught: state.caught + 1 })
     return left <= 0
+  },
+  /** The world opened: start the clock. */
+  start() {
+    set({ startedAt: performance.now() })
+  },
+  clearCheer() {
+    if (state.cheer) set({ cheer: null })
+  },
+  /** The finale finished playing: show the end card. */
+  endFinale() {
+    if (state.phase === 'finale') set({ phase: 'ended' })
+  },
+  /** Close the end card and keep wandering. */
+  dismissEnd() {
+    if (state.phase === 'ended') set({ phase: 'free' })
   },
   reset() {
     // Explored projects are progress across visits, not part of a run.

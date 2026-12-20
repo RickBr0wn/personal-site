@@ -7,6 +7,7 @@ import { useWorldMode } from '@/context/WorldModeContext'
 import ControlsHint from '@/components/world/ControlsHint'
 import LevelCard from '@/components/world/LevelCard'
 import WorldHud from '@/components/world/WorldHud'
+import RunComplete from '@/components/world/RunComplete'
 import KineticField from '@/components/title/KineticField'
 import { htmlPortal } from '@/lib/world/htmlPortal'
 
@@ -131,6 +132,7 @@ export default function Home() {
         <ControlsHint />
         <WorldHud />
         <LevelCard />
+        <RunComplete />
         <button
           onClick={toggle}
           className="fixed top-5 right-5 z-50 px-4 py-2 bg-ink/85 border border-bone/20 text-bone font-mono text-xs tracking-[0.2em] uppercase backdrop-blur-sm hover:border-volt hover:text-volt transition-colors"
