@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import type { ThreeEvent } from '@react-three/fiber'
 import type { Group } from 'three'
 import { triggerRadius, type ProjectNodeData } from '../worldConfig'
-import { game } from '@/lib/world/gameState'
+import { game, useGame } from '@/lib/world/gameState'
 import { feel } from '@/lib/world/feel'
 import { useProximityTrigger } from './useProximityTrigger'
 import PillLabel from './PillLabel'
@@ -31,6 +31,7 @@ export default function DioramaHeroProp({
 }: DioramaHeroPropProps) {
   const nodePos = useMemo(() => new THREE.Vector3(...node.position), [node.position])
   const isNear = useProximityTrigger(nodePos, characterRef, triggerRadius(node))
+  const explored = useGame(s => s.explored.includes(node.id))
 
   // Entering range opens this level's card and points the camera at it.
   useEffect(() => {
@@ -51,7 +52,7 @@ export default function DioramaHeroProp({
   return (
     <group onClick={handleClick}>
       {children}
-      <Beacon active={isNear} />
+      <Beacon active={isNear} explored={explored} />
       <PillLabel position={[0, labelHeight, 0]} text={node.label} active={isNear} />
     </group>
   )
