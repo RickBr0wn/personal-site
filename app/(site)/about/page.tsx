@@ -4,8 +4,8 @@ import PlayWorldButton from '@/components/site/PlayWorldButton'
 import SectionLabel from '@/components/site/SectionLabel'
 
 export const metadata: Metadata = {
-  title: 'About | Rick Brown',
-  description: 'Rick Brown is a self-taught developer in the South East of England who makes games and apps in Unity, C#, TypeScript and Swift.',
+  title: 'About | Richard Brown',
+  description: 'Richard Brown is a self-taught developer in the South East of England who makes games and apps in Unity, C#, TypeScript and Swift.',
 }
 
 // Character-sheet stats. Keep these factual: they read as claims.
@@ -27,7 +27,7 @@ export default function AboutPage() {
           className="kin-slam mt-3 font-display uppercase leading-[0.85] text-[clamp(4rem,13vw,9rem)]"
           style={{ animationDelay: '80ms' }}
         >
-          Rick Brown
+          Richard Brown
         </h1>
       </header>
 
@@ -48,7 +48,7 @@ export default function AboutPage() {
           <SectionLabel index="02">Bio</SectionLabel>
           <div className="space-y-5 text-lg leading-relaxed text-bone/75">
             <p>
-              I&apos;m Rick, a self-taught developer in the South East of England. I&apos;ve been a gamer my whole
+              I&apos;m Richard, a self-taught developer in the South East of England. I&apos;ve been a gamer my whole
               life, and making games is where all of this points: Unity and C# for the games themselves, TypeScript
               and three.js when they run in a browser.
             </p>

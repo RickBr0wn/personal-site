@@ -8,8 +8,8 @@ const anton = Anton({ subsets: ['latin'], weight: '400', variable: '--font-anton
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' })
 
 export const metadata: Metadata = {
-  title: 'Rick Brown',
-  description: 'Rick Brown makes games and apps in Unity, C#, TypeScript and Swift. South East, UK.',
+  title: 'Richard Brown',
+  description: 'Richard Brown makes games and apps in Unity, C#, TypeScript and Swift. South East, UK.',
   metadataBase: new URL('https://rickbrown.co.uk'),
 }
 

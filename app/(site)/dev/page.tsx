@@ -4,8 +4,8 @@ import PlayWorldButton from '@/components/site/PlayWorldButton'
 import SectionLabel from '@/components/site/SectionLabel'
 
 export const metadata: Metadata = {
-  title: 'Projects | Rick Brown',
-  description: 'Games, web apps and Apple apps by Rick Brown. Every project is also a level in the 3D world.',
+  title: 'Projects | Richard Brown',
+  description: 'Games, web apps and Apple apps by Richard Brown. Every project is also a level in the 3D world.',
 }
 
 const LOADOUT = [
@@ -13,7 +13,7 @@ const LOADOUT = [
   'Node.js', 'PostgreSQL', 'MongoDB', 'Swift', 'SwiftUI', 'AppKit',
 ]
 
-// Games lead: they're the work Rick most wants seen, so visitors meet them first.
+// Games lead: they're the work Richard most wants seen, so visitors meet them first.
 const GROUPS: { label: string; kinds: string[] }[] = [
   { label: 'Games', kinds: ['Game'] },
   { label: 'Web', kinds: ['Web'] },

@@ -147,7 +147,7 @@ export default function Home() {
         <div ref={shakeRef} className="relative h-full flex flex-col px-6 md:px-12 py-6">
           <header className="flex items-start justify-between font-mono text-[11px] tracking-[0.25em] uppercase text-bone/60">
             <span className="kin-in" style={{ animationDelay: '0ms' }}>
-              <span className="text-volt">RB</span> / Rick Brown
+              <span className="text-volt">RB</span> / Richard Brown
             </span>
             <span className="kin-in text-right" style={{ animationDelay: '80ms' }}>
               {motionReduced ? (
@@ -174,7 +174,7 @@ export default function Home() {
 
             <h1 className="font-display uppercase leading-[0.86] tracking-tight text-[clamp(3rem,min(26vw,23vh),16rem)]">
               <span className="kin-slam block" style={{ animationDelay: '180ms' }}>
-                Rick
+                Richard
               </span>
               <span className="kin-slam block title-outline" style={{ animationDelay: '300ms' }}>
                 Brown

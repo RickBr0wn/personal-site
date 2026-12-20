@@ -2,7 +2,7 @@
 
 ![Title screen](public/screenshot-portfolio-website.png)
 
-Personal site for Rick Brown, who makes games and apps in the South East of England.
+Personal site for Richard Brown, who makes games and apps in the South East of England.
 
 The site is built like a game. The homepage is a title screen with a reactive starfield and alien ships to shoot. **Play** drops you into a walkable 3D world where every project is a level, and there are data chips to collect.
 

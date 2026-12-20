@@ -17,7 +17,7 @@ export default function Nav() {
       <nav className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between font-mono text-[11px] tracking-[0.25em] uppercase">
         <Link href="/" className="whitespace-nowrap text-bone/70 hover:text-bone transition-colors">
           <span className="text-volt">RB</span>
-          <span className="hidden sm:inline"> / Rick Brown</span>
+          <span className="hidden sm:inline"> / Richard Brown</span>
         </Link>
         <div className="flex items-center gap-5 sm:gap-7">
           {links.map(({ href, label }) => {
