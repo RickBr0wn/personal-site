@@ -3,8 +3,19 @@ name: CI
 on:
   pull_request:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+
+# A newer push to the same PR or branch cancels the run already going.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -18,6 +29,10 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      # Next 16 no longer lints during the build, so it needs its own step.
+      - name: Lint
+        run: npm run lint
 
       - name: Type check
         run: npx tsc --noEmit
