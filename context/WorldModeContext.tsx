@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, ReactNode } from 'react'
 
 type WorldModeContextType = {
   is3D: boolean
@@ -14,18 +14,29 @@ const WorldModeContext = createContext<WorldModeContextType>({
   motionReduced: false,
 })
 
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
+
+function subscribeReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+
 export function WorldModeProvider({ children }: { children: ReactNode }) {
   const [is3D, setIs3D] = useState(false)
-  const [motionReduced, setMotionReduced] = useState(false)
+  // Follows the OS setting live; false on the server and during hydration.
+  const motionReduced = useSyncExternalStore(
+    subscribeReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION).matches,
+    () => false,
+  )
 
+  // Restore the saved mode once, after hydration: reading storage during render would make
+  // the server and client HTML differ.
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    setMotionReduced(mediaQuery.matches)
-
-    if (!mediaQuery.matches) {
-      const stored = localStorage.getItem('rick-world-mode')
-      if (stored === '3d') setIs3D(true)
-    }
+    if (window.matchMedia(REDUCED_MOTION).matches) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off sync from storage after hydration
+    if (localStorage.getItem('rick-world-mode') === '3d') setIs3D(true)
   }, [])
 
   const toggle = () => {

@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { WORLD } from '@/lib/world/palette'
@@ -13,19 +13,22 @@ const HEIGHT = 6
  * which bloom's HDR blur spread into NaN and blacked out whole frames.
  * PointsMaterial has no such division.
  */
+function scatter() {
+  const positions = new Float32Array(COUNT * 3)
+  const seeds = new Float32Array(COUNT)
+  for (let i = 0; i < COUNT; i++) {
+    positions[i * 3] = (Math.random() - 0.5) * AREA
+    positions[i * 3 + 1] = 0.3 + Math.random() * HEIGHT
+    positions[i * 3 + 2] = (Math.random() - 0.5) * AREA
+    seeds[i] = Math.random() * 100
+  }
+  return { positions, seeds }
+}
+
 export default function Fireflies() {
   const pointsRef = useRef<THREE.Points>(null)
-  const { positions, seeds } = useMemo(() => {
-    const positions = new Float32Array(COUNT * 3)
-    const seeds = new Float32Array(COUNT)
-    for (let i = 0; i < COUNT; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * AREA
-      positions[i * 3 + 1] = 0.3 + Math.random() * HEIGHT
-      positions[i * 3 + 2] = (Math.random() - 0.5) * AREA
-      seeds[i] = Math.random() * 100
-    }
-    return { positions, seeds }
-  }, [])
+  // Random layout made once, in a state initialiser: randomness during render is impure.
+  const [{ positions, seeds }] = useState(scatter)
   const base = useMemo(() => positions.slice(), [positions])
 
   useFrame(({ clock }) => {

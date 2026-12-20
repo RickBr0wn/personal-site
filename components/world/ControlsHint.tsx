@@ -5,12 +5,12 @@ import { useEffect, useState } from 'react'
 const STORAGE_KEY = 'rick-controls-hint-seen-v2'
 
 export default function ControlsHint() {
-  const [visible, setVisible] = useState(false)
+  // Only mounted once the world is open, after hydration, so storage can be read here.
+  const [visible, setVisible] = useState(() => !localStorage.getItem(STORAGE_KEY))
 
   useEffect(() => {
-    if (localStorage.getItem(STORAGE_KEY)) return
+    if (!visible) return
     localStorage.setItem(STORAGE_KEY, '1')
-    setVisible(true)
 
     const hide = () => setVisible(false)
     const timer = setTimeout(hide, 5500)
@@ -24,7 +24,7 @@ export default function ControlsHint() {
       window.removeEventListener('keydown', handleInteract)
       window.removeEventListener('pointerdown', handleInteract)
     }
-  }, [])
+  }, [visible])
 
   if (!visible) return null
 

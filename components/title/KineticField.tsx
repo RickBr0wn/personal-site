@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { createAlienSystem } from '@/lib/title/aliens'
 
 // Streaks drift along one heading. z is depth (0.15 far .. 1 near): nearer
@@ -27,9 +27,12 @@ interface KineticFieldProps {
 export default function KineticField({ onBurst, onScore, fpsRef }: KineticFieldProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const onBurstRef = useRef(onBurst)
-  onBurstRef.current = onBurst
   const onScoreRef = useRef(onScore)
-  onScoreRef.current = onScore
+  // Keep the latest callbacks for the canvas loop without restarting it.
+  useLayoutEffect(() => {
+    onBurstRef.current = onBurst
+    onScoreRef.current = onScore
+  })
 
   useEffect(() => {
     const canvas = canvasRef.current
