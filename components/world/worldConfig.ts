@@ -158,14 +158,17 @@ export const COLLECTIBLES: CollectibleData[] = [
  * the bubble is about 220px wide.
  */
 export const SPEECH_LINES = [
-  "A data chip. There are seven more, and each one tells you something about me.",
-  "I'm Richard. Self-taught, based in the South East of England.",
+  "That's one. In a hurry? Space dashes, or double-click (double-tap) where you're heading.",
+  "I'm a self-taught developer, based in the South East of England.",
   'Gamer all my life. Now I make them: Unity and C#, three.js for the browser.',
   "This whole world is React and three.js. You're walking around my portfolio.",
   'Swift when it lives on Apple kit: a Mac menu bar app and a virtual pet so far.',
   'Away from the keyboard I throw pots. That is where Thrown came from.',
   'I have fixes merged into the p5.js Web Editor. One for Nmap is in review.',
 ]
+
+/** Said shortly after the player arrives, so they know to go chip hunting. */
+export const INTRO_LINE = `Hi, I'm Richard. Grab the ${COLLECTIBLES.length} glowing data chips: each one tells you something about me.`
 
 /** Two-digit level number, shared by the world's level cards and the projects page. */
 export function levelNumber(id: string) {
