@@ -17,8 +17,8 @@ export default function ArcadePage() {
         <span className="text-bone/40">Arcade</span>
       </header>
       <div className="flex-1 min-h-0 flex items-center justify-center px-4 pb-6">
-        {/* Width capped by height too, so the whole screen and its HUD fit without scrolling. */}
-        <Arcade onExit={exit} className="w-full max-w-[min(100%,calc((100dvh-170px)*0.8))]" />
+        {/* Width capped by height too (plus the game tabs), so the whole screen and its HUD fit without scrolling. */}
+        <Arcade onExit={exit} className="w-full max-w-[min(100%,calc((100dvh-170px)*0.8+36px))]" />
       </div>
     </div>
   )

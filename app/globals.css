@@ -97,6 +97,12 @@
     animation: arcade-blink 1s steps(1, end) 1s infinite;
   }
 
+  /* Game select tabs: vertical text reading bottom to top. */
+  .arcade-tab {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
   .arcade-wave {
     opacity: 0;
     animation: arcade-wave 1.4s cubic-bezier(0.16, 1, 0.3, 1);
