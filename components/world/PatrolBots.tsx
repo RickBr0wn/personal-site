@@ -30,7 +30,13 @@ const HOVER_Y = 0.9
 const ALERT_TIME = 0.35 // the "spotted you" hop before a chase starts
 
 /** Homes sit in open ground, well clear of the centre, the projects and each other. */
-const HOMES = [new THREE.Vector3(9.5, 0, -3), new THREE.Vector3(-14, 0, -3.5)]
+// One per quarter of the stage, each at least 7.5 from every project so patrols stay out of level triggers.
+const HOMES = [
+  new THREE.Vector3(9.5, 0, -3),
+  new THREE.Vector3(-14, 0, -3.5),
+  new THREE.Vector3(13, 0, 14),
+  new THREE.Vector3(-5, 0, -16),
+]
 
 const EYE_CALM: [number, number, number] = [0.5, 1.6, 2.2]
 const EYE_ALERT: [number, number, number] = [2.6, 0.9, 0.3]
