@@ -230,9 +230,10 @@ export function createArcade({ fontFamily, hiScore, onHiScore, onChange, calm }:
 
     // Fewer invaders march faster, and each wave starts quicker than the last. Squaring the
     // fraction left makes the speed-up sharpen as the formation thins: half left steps about
-    // twice as often as a full one would suggest, and the last few race.
+    // twice as often as a full one would suggest. The 0.035 s floor caps the last few at about
+    // 55 units a second, still slower than the player's ship, so they stay catchable.
     const left = invaders.length ? alive.length / invaders.length : 0
-    stepIn = (0.012 + 0.55 * left * left) * Math.pow(0.88, wave - 1) * (attract ? 1.4 : 1)
+    stepIn = (0.035 + 0.55 * left * left) * Math.pow(0.88, wave - 1) * (attract ? 1.4 : 1)
     frame ^= 1
 
     let minX = Infinity
