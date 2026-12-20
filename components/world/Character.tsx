@@ -7,7 +7,7 @@ import * as THREE from 'three'
 import type { Group } from 'three'
 import { usePlayerControls, type Controls } from './usePlayerControls'
 import { FENCE_HALF } from './Fence'
-import { feel, addTrauma, emitDust, damp } from '@/lib/world/feel'
+import { feel, playerCommands, addTrauma, emitDust, damp } from '@/lib/world/feel'
 import Avatar, { createPose, GroundRing } from './Avatar'
 import { OBSTACLES } from './worldConfig'
 import { pushOut } from '@/lib/world/collision'
@@ -24,6 +24,7 @@ const DASH_COOLDOWN = 0.7
 const ARRIVE_RADIUS = 0.25
 const STRIDE_RATE = 4.5 // stride phase (radians) per world unit travelled
 const BOUNDARY = FENCE_HALF - 0.4
+const KNOCK_TIME = 0.22 // how long a bot's shove overrides the player's control
 
 interface CharacterProps {
   characterRef: React.RefObject<Group | null>
@@ -126,6 +127,26 @@ export default function Character({ characterRef, walkTarget, dashRequest }: Cha
       emitDust(char.position.x, char.position.z, 14, 2.2)
     }
 
+    // 2b. Orders from the bots: a warp home beats a knock back.
+    if (playerCommands.warp) {
+      playerCommands.warp = false
+      playerCommands.knock = null
+      char.position.set(0, 0, 0)
+      v.set(0, 0, 0)
+      walkTarget.current = null
+      m.dashTimer = 0
+      m.squashVel += 12
+      emitDust(0, 0, 18, 2.4)
+    } else if (playerCommands.knock) {
+      v.set(playerCommands.knock.x, 0, playerCommands.knock.z)
+      playerCommands.knock = null
+      walkTarget.current = null
+      // Reuse the dash timer: it holds the velocity briefly before control returns.
+      m.dashTimer = KNOCK_TIME
+      m.squashVel -= 8
+      emitDust(char.position.x, char.position.z, 10, 1.6)
+    }
+
     // 3. Integrate velocity. A dash holds its speed briefly, then normal control resumes.
     if (m.dashTimer > 0) {
       m.dashTimer -= dt
@@ -206,6 +227,10 @@ export default function Character({ characterRef, walkTarget, dashRequest }: Cha
     pose.phase += speed * dt * STRIDE_RATE
     pose.speed = Math.min(speed / MAX_SPEED, 1)
     pose.dashing = m.dashTimer > 0
+
+    // 8. Flicker while bots can't touch us, so the grace period is visible.
+    if (feel.invulnerable > 0) feel.invulnerable = Math.max(0, feel.invulnerable - dt)
+    if (leanRef.current) leanRef.current.visible = feel.invulnerable <= 0 || Math.sin(feel.invulnerable * 40) > -0.3
 
     feel.speed = speed
     feel.vx = v.x

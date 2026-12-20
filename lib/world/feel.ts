@@ -15,6 +15,20 @@ export const feel = {
   vz: 0,
   /** World point the camera should ease toward, e.g. an open level. */
   focus: null as { x: number; z: number } | null,
+  /** Seconds left in which bots can't catch the player again. Counted down by the character. */
+  invulnerable: 0,
+}
+
+/**
+ * One-off orders for the character, consumed on its next frame. Bots write
+ * these rather than moving the player themselves, so the character's own
+ * velocity and walk target stay in step with where it ends up.
+ */
+export const playerCommands = {
+  /** Shove the player along this velocity, like a dash it didn't choose. */
+  knock: null as { x: number; z: number } | null,
+  /** Teleport the player to the centre and stop it dead. */
+  warp: false,
 }
 
 export function addTrauma(amount: number) {
