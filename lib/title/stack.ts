@@ -48,7 +48,7 @@ type Piece = { cells: Cells; x: number; y: number }
 
 const rotate = (cells: Cells): Cells => cells.map((row, r) => row.map((_, c) => cells[cells.length - 1 - c][r]))
 
-export function createStack({ fontFamily, hiScore, onHiScore, onChange, calm }: GameOptions): ArcadeGame {
+export function createStack({ fontFamily, hiScore, onHiScore, onChange, calm, sfx = () => {} }: GameOptions): ArcadeGame {
   let state: GameState = 'ready'
   let score = 0
   let hi = hiScore
@@ -187,6 +187,7 @@ export function createStack({ fontFamily, hiScore, onHiScore, onChange, calm }: 
       stateTime = 0
       edges.swallow()
       held = { dir: 0, for: 0, repeat: 0 }
+      sfx('start')
     }
     report()
   }
@@ -195,6 +196,7 @@ export function createStack({ fontFamily, hiScore, onHiScore, onChange, calm }: 
     if (!fits(piece.cells, piece.x + dx, piece.y)) return false
     piece.x += dx
     touched()
+    sfx('move')
     return true
   }
 
@@ -205,6 +207,7 @@ export function createStack({ fontFamily, hiScore, onHiScore, onChange, calm }: 
       if (fits(cells, piece.x + dx, piece.y + dy)) {
         piece = { cells, x: piece.x + dx, y: piece.y + dy }
         touched()
+        sfx('turn')
         return true
       }
     }
@@ -230,8 +233,10 @@ export function createStack({ fontFamily, hiScore, onHiScore, onChange, calm }: 
       clearFor = CLEAR_TIME
       addScore(LINE_POINTS[clearing.length] * level)
       if (state === 'playing') {
+        const was = level
         lines += clearing.length
         level = 1 + Math.floor(lines / 10)
+        sfx(level > was ? 'level' : 'bonus')
       }
       for (const r of clearing) {
         for (let c = 0; c < COLS; c++) {
@@ -243,8 +248,9 @@ export function createStack({ fontFamily, hiScore, onHiScore, onChange, calm }: 
         }
       }
       if (clearing.length >= 4) fx.popup(WELL_X + (COLS * CELL) / 2, WELL_Y + clearing[0] * CELL, 'STACKED')
-    } else if (!spawn()) {
-      topOut()
+    } else {
+      sfx('drop')
+      if (!spawn()) topOut()
     }
   }
 
@@ -252,6 +258,7 @@ export function createStack({ fontFamily, hiScore, onHiScore, onChange, calm }: 
     if (state === 'playing') {
       state = 'over'
       stateTime = 0
+      sfx('over')
     } else {
       // The demo just starts again.
       grid = emptyGrid()

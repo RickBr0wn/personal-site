@@ -52,7 +52,7 @@ function makeShield(cx: number): Shield {
   }
 }
 
-export function createInvaders({ fontFamily, hiScore, onHiScore, onChange, calm }: GameOptions): ArcadeGame {
+export function createInvaders({ fontFamily, hiScore, onHiScore, onChange, calm, sfx = () => {} }: GameOptions): ArcadeGame {
   let state: GameState = 'ready'
   let score = 0
   let hi = hiScore
@@ -175,6 +175,7 @@ export function createInvaders({ fontFamily, hiScore, onHiScore, onChange, calm 
     shot = null
     state = 'dying'
     stateTime = 0
+    sfx('die')
   }
 
   /** Space or a tap: starts a game from the attract or game over screens. */
@@ -183,6 +184,7 @@ export function createInvaders({ fontFamily, hiScore, onHiScore, onChange, calm 
       reset()
       state = 'playing'
       stateTime = 0
+      sfx('start')
     }
     report()
   }
@@ -230,6 +232,7 @@ export function createInvaders({ fontFamily, hiScore, onHiScore, onChange, calm 
       if (lives <= 0) {
         state = 'over'
         stateTime = 0
+        sfx('over')
       } else {
         state = 'playing'
         playerX = ARCADE_W / 2
@@ -247,7 +250,10 @@ export function createInvaders({ fontFamily, hiScore, onHiScore, onChange, calm 
       playerX = Math.max(MARGIN + half, Math.min(ARCADE_W - MARGIN - half, playerX + move * PLAYER_SPEED * dt))
 
       // One shot on screen at a time, as in the old cabinets.
-      if ((input.fire || input.pressed.fire || input.pointer) && !shot) shot = { x: playerX, y: PLAYER_Y - 2 }
+      if ((input.fire || input.pressed.fire || input.pointer) && !shot) {
+        shot = { x: playerX, y: PLAYER_Y - 2 }
+        sfx('shoot')
+      }
 
       stepFormation(dt, false)
 
@@ -291,6 +297,7 @@ export function createInvaders({ fontFamily, hiScore, onHiScore, onChange, calm 
           burst('mother', mother.x - s.w / 2, 18, mother.vx)
           popups.push({ x: mother.x, y: 16, text: String(mother.points), life: 1.4 })
           addScore(mother.points)
+          sfx('bonus')
           mother = null
           spent = true
         }
@@ -303,6 +310,7 @@ export function createInvaders({ fontFamily, hiScore, onHiScore, onChange, calm 
             inv.alive = false
             burst(inv.kind, b.x, b.y)
             addScore(POINTS[inv.kind] ?? 10)
+            sfx('hit')
             spent = true
             break
           }
@@ -348,6 +356,7 @@ export function createInvaders({ fontFamily, hiScore, onHiScore, onChange, calm 
 
       if (invaders.every(i => !i.alive)) {
         wave++
+        sfx('level')
         formation()
         bombs = []
         shot = null

@@ -51,7 +51,7 @@ function pattern(level: number, row: number, col: number) {
   }
 }
 
-export function createBricks({ fontFamily, hiScore, onHiScore, onChange, calm }: GameOptions): ArcadeGame {
+export function createBricks({ fontFamily, hiScore, onHiScore, onChange, calm, sfx = () => {} }: GameOptions): ArcadeGame {
   let state: GameState = 'ready'
   let score = 0
   let hi = hiScore
@@ -134,6 +134,7 @@ export function createBricks({ fontFamily, hiScore, onHiScore, onChange, calm }:
       state = 'playing'
       stateTime = 0
       edges.swallow()
+      sfx('start')
     }
     report()
   }
@@ -144,7 +145,11 @@ export function createBricks({ fontFamily, hiScore, onHiScore, onChange, calm }:
   const hitBrick = (b: Brick, scoring: boolean) => {
     b.hits--
     b.flash = 0.15
-    if (b.hits > 0) return
+    if (b.hits > 0) {
+      sfx('bounce')
+      return
+    }
+    sfx('brick')
     fx.burst(b.x, b.y, BRICK_W, BRICK_H, b.tough ? BONE : VOLT, ball.vx)
     if (scoring) {
       addScore(b.points)
@@ -159,11 +164,13 @@ export function createBricks({ fontFamily, hiScore, onHiScore, onChange, calm }:
     if (axis === 'x' && (ball.x < half || ball.x > ARCADE_W - half)) {
       ball.x = Math.max(half, Math.min(ARCADE_W - half, ball.x))
       ball.vx = -ball.vx
+      sfx('bounce')
       return
     }
     if (axis === 'y' && ball.y < half + 2) {
       ball.y = half + 2
       ball.vy = Math.abs(ball.vy)
+      sfx('bounce')
       return
     }
     const hit = bricks.find(b => b.hits > 0 && overlaps(b))
@@ -187,6 +194,7 @@ export function createBricks({ fontFamily, hiScore, onHiScore, onChange, calm }:
     ball.vx = Math.sin(angle) * ball.speed
     ball.vy = -Math.cos(angle) * ball.speed
     ball.y = PADDLE_Y - BALL / 2
+    sfx('bounce')
   }
 
   const moveBall = (dt: number, scoring: boolean) => {
@@ -224,6 +232,7 @@ export function createBricks({ fontFamily, hiScore, onHiScore, onChange, calm }:
       if (lives <= 0) {
         state = 'over'
         stateTime = 0
+        sfx('over')
         stick()
         launch()
       } else {
@@ -251,11 +260,13 @@ export function createBricks({ fontFamily, hiScore, onHiScore, onChange, calm }:
           lives--
           state = 'dying'
           stateTime = 0
+          sfx('die')
         }
       }
 
       if (bricks.every(b => b.hits <= 0)) {
         level++
+        sfx('level')
         buildWall()
         stick()
       }

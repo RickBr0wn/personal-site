@@ -6,6 +6,7 @@ import { SPRITES, createInvaders } from '@/lib/title/invaders'
 import { createBricks } from '@/lib/title/bricks'
 import { createStack } from '@/lib/title/stack'
 import { createSnake } from '@/lib/title/snake'
+import { play, type Cue } from '@/lib/sound'
 
 /** Wide enough, and not too tall, for the arcade to sit beside the title without covering it. */
 export const ARCADE_PANEL_QUERY = '(min-width: 1024px) and (min-aspect-ratio: 5/4)'
@@ -154,12 +155,18 @@ export default function Arcade({ onExit, className = '' }: ArcadeProps) {
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const monoFont =
       getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim() || 'monospace'
+    // The attract demo plays itself silently: only a real game makes sound. Game over is the
+    // one cue sent from outside play, and games send it only when a real game ends.
+    const sfx = (cue: Cue) => {
+      if (game.state === 'playing' || game.state === 'dying' || cue === 'over') play(cue)
+    }
     const game = def.create({
       fontFamily: monoFont,
       hiScore: Number(localStorage.getItem(def.hiKey)) || 0,
       onHiScore: s => localStorage.setItem(def.hiKey, String(s)),
       onChange: setSnap,
       calm,
+      sfx,
     })
 
     const none = () => ({ left: false, right: false, up: false, down: false, fire: false })
@@ -299,6 +306,7 @@ export default function Arcade({ onExit, className = '' }: ArcadeProps) {
               role="tab"
               aria-selected={active}
               onClick={e => {
+                if (i !== gameIndex) play('select')
                 setGameIndex(i)
                 // Drop focus so Space goes to the game rather than re-pressing the tab.
                 e.currentTarget.blur()

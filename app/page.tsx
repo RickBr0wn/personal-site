@@ -12,6 +12,8 @@ import Arcade, { ARCADE_PANEL_QUERY } from '@/components/title/Arcade'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { htmlPortal } from '@/lib/world/htmlPortal'
 import { usePageWipe } from '@/components/site/PageWipe'
+import SoundToggle from '@/components/site/SoundToggle'
+import { play } from '@/lib/sound'
 
 const WorldCanvas = dynamic(() => import('@/components/world/WorldCanvas'), {
   ssr: false,
@@ -128,12 +130,15 @@ export default function Home() {
       const key = e.key.toLowerCase()
       if (key === 'arrowdown' || key === 's') {
         e.preventDefault()
+        play('select')
         setSelected((current + 1) % items.length)
       } else if (key === 'arrowup' || key === 'w') {
         e.preventDefault()
+        play('select')
         setSelected((current - 1 + items.length) % items.length)
       } else if (key === 'enter' && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault()
+        play('confirm')
         items[current]?.action()
       }
     }
@@ -166,12 +171,15 @@ export default function Home() {
         <WorldHud />
         <LevelCard />
         <RunComplete />
-        <button
-          onClick={() => navigate('/', { world: false })}
-          className="fixed top-5 right-5 z-50 px-4 py-2 bg-ink/85 border border-bone/20 text-bone font-mono text-xs tracking-[0.2em] uppercase backdrop-blur-sm hover:border-volt hover:text-volt transition-colors"
-        >
-          Exit to title
-        </button>
+        <div className="fixed top-5 right-5 z-50 flex items-stretch gap-2">
+          <SoundToggle compact className="px-4 py-2 bg-ink/85 border border-bone/20 backdrop-blur-sm hover:border-volt" />
+          <button
+            onClick={() => navigate('/', { world: false })}
+            className="px-4 py-2 bg-ink/85 border border-bone/20 text-bone font-mono text-xs tracking-[0.2em] uppercase backdrop-blur-sm hover:border-volt hover:text-volt transition-colors"
+          >
+            Exit to title
+          </button>
+        </div>
       </>
     )
   }
@@ -239,11 +247,15 @@ export default function Home() {
                   <button
                     key={item.label}
                     onMouseEnter={e => {
+                      if (i !== current) play('select')
                       setSelected(i)
                       slamLabel(e.currentTarget)
                     }}
                     onFocus={() => setSelected(i)}
-                    onClick={item.action}
+                    onClick={() => {
+                      play('confirm')
+                      item.action()
+                    }}
                     className="kin-in group flex items-baseline gap-4 py-1 outline-none"
                     style={{ animationDelay: `${560 + i * 70}ms` }}
                   >
@@ -290,7 +302,10 @@ export default function Home() {
 
           <footer className="flex items-end justify-between font-mono text-[11px] tracking-[0.25em] uppercase text-bone/40">
             <span className="hidden md:inline">▲▼ select · Enter confirm{!motionReduced && ' · shoot the ships'}</span>
-            <span>{!motionReduced && 'South East, UK · '}© {new Date().getFullYear()}</span>
+            <span className="flex items-baseline gap-4">
+              <SoundToggle />
+              <span>{!motionReduced && 'South East, UK · '}© {new Date().getFullYear()}</span>
+            </span>
           </footer>
         </div>
       </div>

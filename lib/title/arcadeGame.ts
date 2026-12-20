@@ -2,6 +2,8 @@
 // frame, and the snapshot it reports back for the HTML HUD and overlays. Each game is plain
 // data plus canvas draw calls in its own file; components/title/Arcade.tsx hosts them.
 
+import type { Cue } from '@/lib/sound'
+
 export const ARCADE_W = 200
 export const ARCADE_H = 250
 
@@ -34,6 +36,11 @@ export interface GameOptions {
   onChange: (snapshot: GameSnapshot) => void
   /** Reduced motion: the attract screen holds still and lights don't blink. */
   calm: boolean
+  /**
+   * Sound effect hook. Games call it for things that happen in play; the host drops the calls
+   * made while the attract demo runs, so games needn't check.
+   */
+  sfx?: (cue: Cue) => void
 }
 
 export interface ArcadeGame {

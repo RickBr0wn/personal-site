@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { createAlienSystem } from '@/lib/title/aliens'
+import { play } from '@/lib/sound'
 
 // Streaks drift along one heading. z is depth (0.15 far .. 1 near): nearer
 // streaks move faster, draw longer and brighter, which gives cheap parallax.
@@ -171,6 +172,7 @@ export default function KineticField({ onBurst, onScore, fpsRef }: KineticFieldP
       if (e.target instanceof Element && e.target.closest('[data-arcade]')) return
       const points = aliens.hit(e.clientX, e.clientY)
       if (points > 0) onScoreRef.current?.(points)
+      play(points > 0 ? 'hit' : 'zap')
       for (let i = 0; i < (points ? 60 : 36); i++) {
         const a = Math.random() * Math.PI * 2
         const v = 300 + Math.random() * 700
