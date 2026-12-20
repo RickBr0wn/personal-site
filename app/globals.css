@@ -134,10 +134,16 @@
  * page drifts the same way as the edge and darkens beneath it. In each polygon the points on the
  * far side sit off screen and never move; only the leading edge travels.
  */
+:root {
+  /* One timing for the page wipe and its stripe, so they stay locked together. */
+  --wipe-duration: 850ms;
+  --wipe-easing: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 620ms;
-  animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+  animation-duration: var(--wipe-duration);
+  animation-timing-function: var(--wipe-easing);
   animation-fill-mode: both;
   mix-blend-mode: normal;
 }
@@ -190,7 +196,7 @@
   clip-path: polygon(0 0, 0 0, 0 0, 0 0);
 }
 
-.page-wipe-edge.is-running { animation: wipe-edge-right 620ms cubic-bezier(0.76, 0, 0.24, 1) both; }
+.page-wipe-edge.is-running { animation: wipe-edge-right var(--wipe-duration) var(--wipe-easing) both; }
 :root[data-wipe='left'] .page-wipe-edge.is-running { animation-name: wipe-edge-left; }
 :root[data-wipe='bottom'] .page-wipe-edge.is-running { animation-name: wipe-edge-bottom; }
 :root[data-wipe='top'] .page-wipe-edge.is-running { animation-name: wipe-edge-top; }
