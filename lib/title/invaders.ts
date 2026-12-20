@@ -2,8 +2,7 @@
 // bonus ship. Everything runs in its own logical space (ARCADE_W x ARCADE_H units); the
 // component scales that to whatever box it is given. Plain data plus canvas draw calls.
 
-export const ARCADE_W = 200
-export const ARCADE_H = 250
+import { ARCADE_H, ARCADE_W, BONE, VOLT, createReporter, type ArcadeGame, type GameInput, type GameOptions, type GameState } from './arcadeGame'
 
 // '#' = hull, 'o' = lights (they blink), '.' = empty. Scout and saucer match the title's ships.
 export const SPRITES = {
@@ -15,9 +14,6 @@ export const SPRITES = {
 } as const
 
 type Kind = keyof typeof SPRITES
-
-const VOLT = '#d4ff3a'
-const BONE = '#f2f1ec'
 
 const COLS = 8
 const ROW_KINDS: Kind[] = ['scout', 'saucer', 'saucer', 'drone', 'drone']
@@ -44,19 +40,6 @@ type Popup = { x: number; y: number; text: string; life: number }
 type Mother = { x: number; vx: number; points: number }
 type Shield = { x: number; y: number; cells: boolean[][] }
 
-export type ArcadeState = 'ready' | 'playing' | 'dying' | 'over'
-
-/** What the page shows around the canvas: the HUD and the start, wave and game over overlays. */
-export type ArcadeSnapshot = { state: ArcadeState; score: number; hi: number; lives: number; wave: number }
-
-export type ArcadeInput = {
-  left: boolean
-  right: boolean
-  fire: boolean
-  /** Logical x the player steers toward (touch and mouse), or null for keys only. */
-  targetX: number | null
-}
-
 const size = (kind: Kind) => ({ w: SPRITES[kind][0].length, h: SPRITES[kind].length })
 
 function makeShield(cx: number): Shield {
@@ -69,18 +52,8 @@ function makeShield(cx: number): Shield {
   }
 }
 
-interface ArcadeOptions {
-  fontFamily: string
-  hiScore: number
-  onHiScore: (score: number) => void
-  /** Called whenever anything in ArcadeSnapshot changes. */
-  onChange: (snapshot: ArcadeSnapshot) => void
-  /** Reduced motion: the attract screen holds still and lights don't blink. */
-  calm: boolean
-}
-
-export function createArcade({ fontFamily, hiScore, onHiScore, onChange, calm }: ArcadeOptions) {
-  let state: ArcadeState = 'ready'
+export function createInvaders({ fontFamily, hiScore, onHiScore, onChange, calm }: GameOptions): ArcadeGame {
+  let state: GameState = 'ready'
   let score = 0
   let hi = hiScore
   let lives = 3
@@ -133,16 +106,8 @@ export function createArcade({ fontFamily, hiScore, onHiScore, onChange, calm }:
 
   reset()
 
-  // Report to the page only when something it shows has changed.
-  let reported = ''
-  const report = () => {
-    const snap: ArcadeSnapshot = { state, score, hi, lives, wave }
-    const key = JSON.stringify(snap)
-    if (key !== reported) {
-      reported = key
-      onChange(snap)
-    }
-  }
+  const reporter = createReporter(onChange)
+  const report = () => reporter({ state, score, hi, lives, level: wave })
 
   // Top-left corner of an invader's cell; narrower sprites sit centred in the cell.
   const invaderBox = (inv: Invader) => {
@@ -252,7 +217,7 @@ export function createArcade({ fontFamily, hiScore, onHiScore, onChange, calm }:
     }
   }
 
-  const update = (dt: number, input: ArcadeInput) => {
+  const update = (dt: number, input: GameInput) => {
     time += dt
     stateTime += dt
 
@@ -274,15 +239,15 @@ export function createArcade({ fontFamily, hiScore, onHiScore, onChange, calm }:
     if (state === 'playing') {
       // Player: keys move at a fixed speed; a pointer steers toward its x.
       let move = (input.right ? 1 : 0) - (input.left ? 1 : 0)
-      if (input.targetX !== null) {
-        const gap = input.targetX - playerX
+      if (input.pointer) {
+        const gap = input.pointer.x - playerX
         move = Math.abs(gap) < 1 ? 0 : Math.sign(gap) * Math.min(1, Math.abs(gap) / 6)
       }
       const half = size('player').w / 2
       playerX = Math.max(MARGIN + half, Math.min(ARCADE_W - MARGIN - half, playerX + move * PLAYER_SPEED * dt))
 
       // One shot on screen at a time, as in the old cabinets.
-      if (input.fire && !shot) shot = { x: playerX, y: PLAYER_Y - 2 }
+      if ((input.fire || input.pressed.fire || input.pointer) && !shot) shot = { x: playerX, y: PLAYER_Y - 2 }
 
       stepFormation(dt, false)
 

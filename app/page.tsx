@@ -280,7 +280,7 @@ export default function Home() {
             <div className="pointer-events-none absolute inset-y-0 left-[55%] right-12 flex items-center justify-center">
               <aside
                 aria-label="Arcade"
-                className="kin-in pointer-events-auto w-[clamp(300px,min(30vw,calc((78vh-90px)*0.8)),460px)]"
+                className="kin-in pointer-events-auto w-[clamp(336px,min(calc(30vw+36px),calc((78vh-90px)*0.8+36px)),496px)]"
                 style={{ animationDelay: '700ms' }}
               >
                 <Arcade />

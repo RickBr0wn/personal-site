@@ -1,9 +1,11 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import { ARCADE_H, ARCADE_W, SPRITES, createArcade, type ArcadeInput, type ArcadeSnapshot } from '@/lib/title/arcade'
-
-const HI_SCORE_KEY = 'rick-arcade-hiscore'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ARCADE_H, ARCADE_W, type ArcadeGame, type GameInput, type GameKey, type GameOptions, type GameSnapshot } from '@/lib/title/arcadeGame'
+import { SPRITES, createInvaders } from '@/lib/title/invaders'
+import { createBricks } from '@/lib/title/bricks'
+import { createStack } from '@/lib/title/stack'
+import { createSnake } from '@/lib/title/snake'
 
 /** Wide enough, and not too tall, for the arcade to sit beside the title without covering it. */
 export const ARCADE_PANEL_QUERY = '(min-width: 1024px) and (min-aspect-ratio: 5/4)'
@@ -22,6 +24,75 @@ function ShipIcon() {
   )
 }
 
+/** A spare ball, for the brick breaker's lives counter. */
+function BallIcon() {
+  return <span className="inline-block h-1.5 w-1.5 bg-current" aria-hidden />
+}
+
+type GameDef = {
+  id: string
+  /** The side tab's label. */
+  tab: string
+  /** The start screen's big title, one line per entry. */
+  title: [string, string]
+  /** HUD name for snapshot.level, and the banner shown when it goes up. */
+  levelLabel: string
+  hiKey: string
+  create: (options: GameOptions) => ArcadeGame
+  keys: string
+  touch: string
+  /** Icon for each spare life; games without lives leave it out. */
+  life?: () => ReactNode
+}
+
+const GAMES: GameDef[] = [
+  {
+    id: 'shooter',
+    tab: 'Shooter',
+    title: ['Defend', 'the grid'],
+    levelLabel: 'Wave',
+    // The shooter's key predates the other games: kept so existing hi scores survive.
+    hiKey: 'rick-arcade-hiscore',
+    create: createInvaders,
+    keys: '← → move · Space fire',
+    touch: 'Drag · hold to fire',
+    life: ShipIcon,
+  },
+  {
+    id: 'bricks',
+    tab: 'Bricks',
+    title: ['Break', 'the wall'],
+    levelLabel: 'Wall',
+    hiKey: 'rick-arcade-hiscore-bricks',
+    create: createBricks,
+    keys: '← → move · Space launch',
+    touch: 'Drag to move · tap to launch',
+    life: BallIcon,
+  },
+  {
+    id: 'stack',
+    tab: 'Stack',
+    title: ['Stack', 'the rows'],
+    levelLabel: 'Level',
+    hiKey: 'rick-arcade-hiscore-stack',
+    create: createStack,
+    keys: '← → move · ↑ turn · Space drop',
+    touch: 'Tap sides · middle turns · low drops',
+    life: undefined,
+  },
+  {
+    id: 'snake',
+    tab: 'Snake',
+    title: ['Feed', 'the line'],
+    levelLabel: 'Speed',
+    hiKey: 'rick-arcade-hiscore-snake',
+    create: createSnake,
+    keys: 'Arrows steer',
+    touch: 'Tap to turn',
+    life: undefined,
+  },
+]
+
 /** HUD-style volt corner brackets around the screen. */
 function Corners() {
   const base = 'absolute w-3 h-3 border-volt pointer-events-none'
@@ -35,6 +106,18 @@ function Corners() {
   )
 }
 
+const KEYS: Record<string, GameKey> = {
+  arrowleft: 'left',
+  a: 'left',
+  arrowright: 'right',
+  d: 'right',
+  arrowup: 'up',
+  w: 'up',
+  arrowdown: 'down',
+  s: 'down',
+  ' ': 'fire',
+}
+
 interface ArcadeProps {
   /** Called on Escape, e.g. to leave the full-screen arcade page. */
   onExit?: () => void
@@ -42,16 +125,19 @@ interface ArcadeProps {
 }
 
 /**
- * The title screen's shooter (lib/title/arcade.ts). The canvas holds only the play field; the
- * HUD and the start, wave and game over screens are HTML in the site's own type. Arrow keys or
- * A/D move, Space fires. A pointer on the screen steers toward it and fires while held. Marked
+ * The title screen's mini arcade: four games (lib/title/*) behind tabs down the screen's left
+ * edge. The canvas holds only the play field; the HUD and the start, level and game over
+ * screens are HTML in the site's own type. Space or a tap starts a game. While one is being
+ * played it owns the arrow keys, so the title menu's ▲▼ don't move underneath it. Marked
  * data-arcade so the title's ship shooting ignores clicks here.
  */
 export default function Arcade({ onExit, className = '' }: ArcadeProps) {
+  const [gameIndex, setGameIndex] = useState(0)
+  const def = GAMES[gameIndex]
   const boxRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const onExitRef = useRef(onExit)
-  const [snap, setSnap] = useState<ArcadeSnapshot>({ state: 'ready', score: 0, hi: 0, lives: 3, wave: 1 })
+  const [snap, setSnap] = useState<GameSnapshot>({ state: 'ready', score: 0, hi: 0, lives: 3, level: 1 })
   const [touch, setTouch] = useState(false)
 
   useEffect(() => {
@@ -68,15 +154,16 @@ export default function Arcade({ onExit, className = '' }: ArcadeProps) {
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const monoFont =
       getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim() || 'monospace'
-    const game = createArcade({
+    const game = def.create({
       fontFamily: monoFont,
-      hiScore: Number(localStorage.getItem(HI_SCORE_KEY)) || 0,
-      onHiScore: s => localStorage.setItem(HI_SCORE_KEY, String(s)),
+      hiScore: Number(localStorage.getItem(def.hiKey)) || 0,
+      onHiScore: s => localStorage.setItem(def.hiKey, String(s)),
       onChange: setSnap,
       calm,
     })
 
-    const input: ArcadeInput = { left: false, right: false, fire: false, targetX: null }
+    const none = () => ({ left: false, right: false, up: false, down: false, fire: false })
+    const input: GameInput = { ...none(), pressed: none(), pointer: null }
     // Logical-to-CSS-pixel scale and the letterbox offset, kept for pointer maths.
     let scale = 1
     let offX = 0
@@ -110,50 +197,58 @@ export default function Arcade({ onExit, className = '' }: ArcadeProps) {
       const dt = Math.min((now - last) / 1000, 1 / 20)
       last = now
       game.update(dt, input)
+      input.pressed = none()
       render()
       raf = requestAnimationFrame(loop)
     }
 
+    // Capture phase on window, so during play this runs before the title menu's listener and
+    // can stop it seeing the arrow keys.
     const onKey = (e: KeyboardEvent, down: boolean) => {
       const key = e.key.toLowerCase()
-      if (key === 'arrowleft' || key === 'a') input.left = down
-      else if (key === 'arrowright' || key === 'd') input.right = down
-      else if (key === ' ') {
-        // Also stops Space pressing whichever menu button has focus.
-        e.preventDefault()
-        input.fire = down
-      } else if (key === 'escape' && down) onExitRef.current?.()
-      else return
-      if (down) game.press()
+      if (key === 'escape' && down) {
+        onExitRef.current?.()
+        return
+      }
+      const action = KEYS[key]
+      if (!action) return
+      const inPlay = game.state === 'playing' || game.state === 'dying'
+      // Space always belongs to the arcade (it would otherwise press the focused button).
+      if (!inPlay && action !== 'fire') return
+      e.preventDefault()
+      e.stopPropagation()
+      input[action] = down
+      if (down && !e.repeat) input.pressed[action] = true
+      if (down && action === 'fire') game.press()
     }
     const keyDown = (e: KeyboardEvent) => onKey(e, true)
     const keyUp = (e: KeyboardEvent) => onKey(e, false)
-    // Let go of everything if the window loses focus mid-press, or the ship keeps sliding.
-    const blur = () => Object.assign(input, { left: false, right: false, fire: false, targetX: null })
+    // Let go of everything if the window loses focus mid-press, or the player keeps sliding.
+    const blur = () => Object.assign(input, none(), { pointer: null })
 
-    const toLogicalX = (clientX: number) => {
+    const toLogical = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect()
-      return (clientX - rect.left - offX) / scale
+      return { x: (e.clientX - rect.left - offX) / scale, y: (e.clientY - rect.top - offY) / scale }
     }
     const pointerDown = (e: PointerEvent) => {
       box.setPointerCapture(e.pointerId)
+      const wasPlaying = game.state === 'playing'
       game.press()
-      input.targetX = toLogicalX(e.clientX)
-      input.fire = true
+      input.pointer = toLogical(e)
+      if (wasPlaying) game.tap?.(input.pointer.x, input.pointer.y)
     }
     const pointerMove = (e: PointerEvent) => {
-      if (input.targetX !== null) input.targetX = toLogicalX(e.clientX)
+      if (input.pointer) input.pointer = toLogical(e)
     }
     const pointerUp = () => {
-      input.targetX = null
-      input.fire = false
+      input.pointer = null
     }
 
     resize()
     const observer = new ResizeObserver(resize)
     observer.observe(box)
-    window.addEventListener('keydown', keyDown)
-    window.addEventListener('keyup', keyUp)
+    window.addEventListener('keydown', keyDown, true)
+    window.addEventListener('keyup', keyUp, true)
     window.addEventListener('blur', blur)
     // On the box, not the canvas, so taps on the HTML overlays count too.
     box.addEventListener('pointerdown', pointerDown)
@@ -165,50 +260,77 @@ export default function Arcade({ onExit, className = '' }: ArcadeProps) {
     return () => {
       cancelAnimationFrame(raf)
       observer.disconnect()
-      window.removeEventListener('keydown', keyDown)
-      window.removeEventListener('keyup', keyUp)
+      window.removeEventListener('keydown', keyDown, true)
+      window.removeEventListener('keyup', keyUp, true)
       window.removeEventListener('blur', blur)
       box.removeEventListener('pointerdown', pointerDown)
       box.removeEventListener('pointermove', pointerMove)
       box.removeEventListener('pointerup', pointerUp)
       box.removeEventListener('pointercancel', pointerUp)
     }
-  }, [])
+  }, [def])
 
   const prompt = touch ? 'Tap to play' : 'Press Space'
   const reserve = snap.state === 'playing' || snap.state === 'dying' ? snap.lives - 1 : snap.lives
   const label = 'font-mono text-[10px] tracking-[0.25em] uppercase'
+  const Life = def.life
 
   return (
-    <div data-arcade className={`flex flex-col gap-3 select-none ${className}`}>
-      <div className={`flex items-baseline justify-between ${label} text-bone/50`}>
+    <div data-arcade className={`grid grid-cols-[auto_1fr] gap-x-2 gap-y-3 select-none ${className}`}>
+      <div className={`col-start-2 row-start-1 flex items-baseline justify-between ${label} text-bone/50`}>
         <span>
           Score <span className="ml-2 text-volt tabular-nums">{pad(snap.score)}</span>
         </span>
         <span>
-          Wave <span className="ml-2 text-bone tabular-nums">{snap.wave}</span>
+          {def.levelLabel} <span className="ml-2 text-bone tabular-nums">{snap.level}</span>
         </span>
         <span>
           Hi <span className="ml-2 text-bone tabular-nums">{pad(snap.hi)}</span>
         </span>
       </div>
 
-      <div className="relative border border-bone/10 bg-ink">
+      {/* Game select: tabs down the screen's left edge, read bottom to top like a cabinet's side art. */}
+      <div role="tablist" aria-label="Games" aria-orientation="vertical" className="col-start-1 row-start-2 flex flex-col gap-1">
+        {GAMES.map((g, i) => {
+          const active = i === gameIndex
+          return (
+            <button
+              key={g.id}
+              role="tab"
+              aria-selected={active}
+              onClick={e => {
+                setGameIndex(i)
+                // Drop focus so Space goes to the game rather than re-pressing the tab.
+                e.currentTarget.blur()
+              }}
+              className={`arcade-tab flex-1 min-h-0 w-7 border-y border-r font-mono text-[10px] tracking-[0.25em] uppercase transition-colors ${
+                active
+                  ? 'border-volt/60 bg-volt/10 text-volt'
+                  : 'border-bone/10 text-bone/40 hover:text-bone hover:border-bone/30'
+              }`}
+            >
+              {g.tab}
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="col-start-2 row-start-2 relative border border-bone/10 bg-ink">
         <Corners />
         <div
           ref={boxRef}
           className="relative w-full touch-none"
           style={{ aspectRatio: `${ARCADE_W} / ${ARCADE_H}` }}
         >
-          <canvas ref={canvasRef} aria-label="Arcade shooter" className="absolute inset-0" />
+          <canvas ref={canvasRef} aria-label={`Arcade: ${def.tab}`} className="absolute inset-0" />
 
           {snap.state === 'ready' && (
             <div className="arcade-overlay">
               <p className={`${label} text-bone/50 mb-2`}>Mini game</p>
               <p className="kin-slam font-display uppercase text-volt text-[clamp(2rem,4.2vw,3.25rem)] leading-[0.9] text-center">
-                Defend
+                {def.title[0]}
                 <br />
-                the grid
+                {def.title[1]}
               </p>
               <p className={`arcade-blink mt-5 ${label} text-bone`}>{prompt}</p>
             </div>
@@ -229,22 +351,20 @@ export default function Arcade({ onExit, className = '' }: ArcadeProps) {
 
           {snap.state === 'playing' && (
             <p
-              key={snap.wave}
+              key={`${def.id}-${snap.level}`}
               className="arcade-wave pointer-events-none absolute inset-x-0 top-[44%] text-center font-display uppercase text-volt text-[clamp(1.5rem,3vw,2.25rem)]"
             >
-              Wave {snap.wave}
+              {def.levelLabel} {snap.level}
             </p>
           )}
         </div>
       </div>
 
-      <div className={`flex items-center justify-between gap-4 whitespace-nowrap ${label} text-bone/40`}>
-        <span className="flex items-center gap-1.5 text-volt" aria-label={`${reserve} spare ships`}>
-          {Array.from({ length: Math.max(0, reserve) }, (_, i) => (
-            <ShipIcon key={i} />
-          ))}
+      <div className={`col-start-2 row-start-3 flex items-center justify-between gap-4 whitespace-nowrap ${label} text-bone/40`}>
+        <span className="flex items-center gap-1.5 text-volt" aria-label={Life ? `${reserve} spare lives` : undefined}>
+          {Life && Array.from({ length: Math.max(0, reserve) }, (_, i) => <Life key={i} />)}
         </span>
-        <span>{touch ? 'Drag · hold to fire' : '← → move · Space fire'}</span>
+        <span className="truncate">{touch ? def.touch : def.keys}</span>
       </div>
     </div>
   )
