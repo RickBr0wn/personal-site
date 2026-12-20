@@ -1,7 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { useWorldMode } from '@/context/WorldModeContext'
 import ControlsHint from '@/components/world/ControlsHint'
@@ -10,6 +9,7 @@ import WorldHud from '@/components/world/WorldHud'
 import RunComplete from '@/components/world/RunComplete'
 import KineticField from '@/components/title/KineticField'
 import { htmlPortal } from '@/lib/world/htmlPortal'
+import { usePageWipe } from '@/components/site/PageWipe'
 
 const WorldCanvas = dynamic(() => import('@/components/world/WorldCanvas'), {
   ssr: false,
@@ -28,7 +28,7 @@ type MenuItem = { label: string; hint: string; action: () => void }
 
 export default function Home() {
   const { is3D, toggle, motionReduced } = useWorldMode()
-  const router = useRouter()
+  const navigate = usePageWipe()
   const shakeRef = useRef<HTMLDivElement>(null)
   const fpsRef = useRef<HTMLSpanElement>(null)
   // Score lives in refs and is written straight to the DOM, so a hit doesn't re-render the page.
@@ -43,15 +43,15 @@ export default function Home() {
   const items: MenuItem[] = useMemo(
     () => [
       ...(motionReduced ? [] : [{ label: 'Play', hint: 'Walk the world', action: toggle }]),
-      { label: 'Projects', hint: 'Level select', action: () => router.push('/dev') },
-      { label: 'About', hint: 'Player profile', action: () => router.push('/about') },
+      { label: 'Projects', hint: 'Level select', action: () => navigate('/dev') },
+      { label: 'About', hint: 'Player profile', action: () => navigate('/about') },
       {
         label: 'GitHub',
         hint: 'Source code',
         action: () => window.open('https://github.com/RickBr0wn', '_blank', 'noopener,noreferrer'),
       },
     ],
-    [motionReduced, toggle, router],
+    [motionReduced, toggle, navigate],
   )
 
   const shake = useCallback((strength: number) => {

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import { WipeLink } from '@/components/site/PageWipe'
 import PlayWorldButton from '@/components/site/PlayWorldButton'
 import SectionLabel from '@/components/site/SectionLabel'
 
@@ -58,9 +58,9 @@ export default function AboutPage() {
             </p>
             <p>
               Away from the screen I throw pots, which is where{' '}
-              <Link href="/dev" className="text-volt hover:text-bone transition-colors">
+              <WipeLink href="/dev" className="text-volt hover:text-bone transition-colors">
                 Thrown
-              </Link>{' '}
+              </WipeLink>{' '}
               came from.
             </p>
           </div>
