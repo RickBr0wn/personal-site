@@ -10,6 +10,7 @@ import { FENCE_HALF } from './Fence'
 import { feel, playerCommands, addTrauma, emitDust, damp } from '@/lib/world/feel'
 import Avatar, { createPose, GroundRing } from './Avatar'
 import { OBSTACLES } from './worldConfig'
+import { game } from '@/lib/world/gameState'
 import { pushOut } from '@/lib/world/collision'
 
 // Movement tuning. Speeds are world units per second; rates are per-second
@@ -66,7 +67,7 @@ export default function Character({ characterRef, walkTarget, dashRequest }: Cha
     [subscribeKeys, dashRequest],
   )
 
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
     const char = characterRef.current
     if (!char) return
     const dt = Math.min(delta, 1 / 20)
@@ -186,11 +187,17 @@ export default function Character({ characterRef, walkTarget, dashRequest }: Cha
     m.prevSpeed = speed
 
     // 4. Face the direction of travel, and measure how fast we're turning for the lean.
+    // While celebrating and standing still, turn to face the camera so the cheer is seen.
+    const { phase } = game.get()
+    const cheering = phase === 'finale' || phase === 'ended'
     let turnRate = 0
     if (speed > 0.2) {
       const step = angleDelta(m.heading, Math.atan2(v.x, v.z)) * damp(TURN_RATE, dt)
       m.heading += step
       turnRate = step / dt
+    } else if (cheering) {
+      const toCamera = Math.atan2(camera.position.x - char.position.x, camera.position.z - char.position.z)
+      m.heading += angleDelta(m.heading, toCamera) * damp(4, dt)
     }
     char.rotation.set(0, m.heading, 0)
 
@@ -227,10 +234,14 @@ export default function Character({ characterRef, walkTarget, dashRequest }: Cha
     pose.phase += speed * dt * STRIDE_RATE
     pose.speed = Math.min(speed / MAX_SPEED, 1)
     pose.dashing = m.dashTimer > 0
+    pose.cheering = cheering
 
-    // 8. Flicker while bots can't touch us, so the grace period is visible.
+    // 8. Flicker while bots can't touch us, so the grace period is visible. The finale also
+    // holds bots off, but that isn't a grace period, so the robot stays solid while it cheers.
     if (feel.invulnerable > 0) feel.invulnerable = Math.max(0, feel.invulnerable - dt)
-    if (leanRef.current) leanRef.current.visible = feel.invulnerable <= 0 || Math.sin(feel.invulnerable * 40) > -0.3
+    if (leanRef.current) {
+      leanRef.current.visible = cheering || feel.invulnerable <= 0 || Math.sin(feel.invulnerable * 40) > -0.3
+    }
 
     feel.speed = speed
     feel.vx = v.x

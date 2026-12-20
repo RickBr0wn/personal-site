@@ -3,6 +3,7 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox, Outlines } from '@react-three/drei'
+import * as THREE from 'three'
 import type { Group, Mesh } from 'three'
 import { WORLD, VOLT_GLOW } from '@/lib/world/palette'
 import { toonGradientMap } from '@/lib/world/toonGradient'
@@ -18,10 +19,12 @@ export interface AvatarPose {
   speed: number
   /** True for the short burst of a dash. */
   dashing: boolean
+  /** True while the run's finale plays: hop and punch the air. */
+  cheering: boolean
 }
 
 export function createPose(): AvatarPose {
-  return { phase: 0, speed: 0, dashing: false }
+  return { phase: 0, speed: 0, dashing: false, cheering: false }
 }
 
 const STRIDE = 0.25 // how far each foot reaches forward and back
@@ -32,6 +35,9 @@ const FOOT_X = 0.14
 const FOOT_Y = 0.06
 
 const SHELL = '#2b2e37'
+const _raised = new THREE.Vector3()
+const CHEER_RATE = 6.5 // hops per second, in radians of a sine: a hop every half turn
+const HOP = 0.22
 
 function Shell({ color = SHELL }: { color?: string }) {
   return <meshToonMaterial color={color} gradientMap={toonGradientMap} />
@@ -66,6 +72,7 @@ export function GroundRing() {
  * Forward is local +z, feet sit at y = 0.
  */
 export default function Avatar({ pose }: { pose: AvatarPose }) {
+  const root = useRef<Group>(null)
   const body = useRef<Group>(null)
   const head = useRef<Group>(null)
   const visor = useRef<Mesh>(null)
@@ -76,13 +83,15 @@ export default function Avatar({ pose }: { pose: AvatarPose }) {
   const handR = useRef<Mesh>(null)
   const blink = useRef({ next: 2.5, until: 0 })
   // Smoothed copies, so switching between idle, walk and dash never pops.
-  const s = useRef({ speed: 0, dash: 0 }).current
+  const s = useRef({ speed: 0, dash: 0, cheer: 0 }).current
 
   useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 1 / 20)
     const t = clock.getElapsedTime()
     s.speed += (pose.speed - s.speed) * (1 - Math.exp(-10 * dt))
     s.dash += ((pose.dashing ? 1 : 0) - s.dash) * (1 - Math.exp(-18 * dt))
+    // A cheer only shows while standing; walking off blends it away.
+    s.cheer += ((pose.cheering ? 1 - pose.speed : 0) - s.cheer) * (1 - Math.exp(-6 * dt))
 
     const p = pose.phase
     const walk = s.speed
@@ -90,6 +99,11 @@ export default function Avatar({ pose }: { pose: AvatarPose }) {
     const sinP = Math.sin(p)
     const cosP = Math.cos(p)
     const tuck = s.dash
+    const cheer = s.cheer
+    const hop = Math.abs(Math.sin(t * CHEER_RATE))
+
+    // Celebrate: the whole robot hops, landing on every half turn of the sine.
+    if (root.current) root.current.position.y = hop * HOP * cheer
 
     // Feet: each foot lifts while it swings forward, then plants and slides back.
     if (footL.current && footR.current) {
@@ -119,12 +133,18 @@ export default function Avatar({ pose }: { pose: AvatarPose }) {
         HAND_Y + Math.sin(t * 1.8 + 1.3) * 0.035 * idle + Math.max(0, -sinP) * 0.06 * walk + tuck * 0.12,
         sinP * 0.2 * walk - tuck * 0.35,
       )
+      // Both hands up over the head, pumping in turn.
+      const pump = Math.sin(t * CHEER_RATE * 2) * 0.09
+      handL.current.position.lerp(_raised.set(HAND_X * 0.8, HAND_Y + 0.95 + pump, 0.06), cheer)
+      handR.current.position.lerp(_raised.set(-HAND_X * 0.8, HAND_Y + 0.95 - pump, 0.06), cheer)
     }
 
     // Head lags the body a touch and looks around a little at rest.
     if (head.current) {
       head.current.rotation.y = -sinP * 0.08 * walk + Math.sin(t * 0.6) * 0.25 * idle * idle
-      head.current.rotation.x = tuck * 0.15
+      // Look up at the sky and wobble with each hop.
+      head.current.rotation.x = tuck * 0.15 - 0.3 * cheer
+      head.current.rotation.z = Math.sin(t * CHEER_RATE) * 0.14 * cheer
     }
 
     // Blink the visor every few seconds.
@@ -133,14 +153,18 @@ export default function Avatar({ pose }: { pose: AvatarPose }) {
       b.until = t + 0.11
       b.next = t + 2.5 + Math.random() * 3
     }
-    if (visor.current) visor.current.scale.y = t < b.until ? 0.15 : 1
+    if (visor.current) {
+      // Cheering: no blinks, a happy pulse instead.
+      visor.current.scale.y = t < b.until && cheer < 0.5 ? 0.15 : 1
+      visor.current.scale.x = 1 + Math.sin(t * 18) * 0.12 * cheer
+    }
 
     // The back strip pulses faster with effort, and flares on a dash.
     if (spine.current) spine.current.scale.y = 0.85 + Math.sin(t * (3 + walk * 6)) * 0.15 + tuck * 0.3
   })
 
   return (
-    <group>
+    <group ref={root}>
       <group ref={footL}>
         <RoundedBox args={[0.17, 0.1, 0.28]} radius={0.045} smoothness={3} castShadow>
           <Shell />
