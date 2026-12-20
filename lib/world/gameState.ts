@@ -12,7 +12,7 @@ export type GameState = {
   collected: readonly string[]
   /** Lives left before a patrol bot sends the player back to the centre. */
   lives: number
-  /** Ids of projects whose links the player has opened. Persisted across visits. */
+  /** Ids of projects the player has reached, whose beams are lit. Persisted across visits. */
   explored: readonly string[]
 }
 

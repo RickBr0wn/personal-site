@@ -6,24 +6,21 @@ import { VOLT_GLOW } from '@/lib/world/palette'
 const BEAM_BASE = 3.2 // starts above the label so it never cuts through the diorama
 const BEAM_HEIGHT = 10
 const RING_RADIUS = 1.9
-// Once explored, the beam retracts to this share of its height: still a marker, no longer a call.
-const STUB = 0.12
-const RETRACT_SECONDS = 1.4
-// Calm off-white below the bloom threshold, so a cleared beacon stops glowing.
-const CLEARED = new THREE.Color(0.85, 0.85, 0.82)
-const LIVE = new THREE.Color(...VOLT_GLOW)
+const RISE_SECONDS = 1.1
+const BURST_SECONDS = 0.9
 const _world = new THREE.Vector3()
-const _colour = new THREE.Color()
 
 /**
- * Ground ring plus a sky beam so each project reads as a level marker from afar.
- * When the project is explored the beam retracts and recolours, but only after the
- * player has left and the beam is in view, so the change is actually seen.
+ * Ground ring plus a sky beam. The beam starts off and shoots up, with a burst on the
+ * ring, the first time the player reaches the project; after that it stays lit. So the
+ * world gets brighter as it is explored.
  */
 export default function Beacon({ active, explored }: { active: boolean; explored: boolean }) {
-  // 0 = live beam, 1 = retracted. Null until the first frame, so progress saved from an
-  // earlier visit starts retracted rather than replaying the animation.
-  const retract = useRef<number | null>(null)
+  // 0 = no beam, 1 = full beam. Null until the first frame, so progress saved from an
+  // earlier visit starts lit rather than replaying the animation.
+  const rise = useRef<number | null>(null)
+  // Seconds since the beam ignited, while the burst plays; null otherwise.
+  const burst = useRef<number | null>(null)
   const ringRef = useRef<THREE.Mesh>(null)
   const pulseRef = useRef<THREE.Mesh>(null)
   const coreRef = useRef<THREE.Mesh>(null)
@@ -31,7 +28,11 @@ export default function Beacon({ active, explored }: { active: boolean; explored
 
   useFrame(({ clock, camera }, dt) => {
     const t = clock.getElapsedTime()
-    if (retract.current === null) retract.current = explored ? 1 : 0
+    if (rise.current === null) rise.current = explored ? 1 : 0
+    if (explored && rise.current < 1) {
+      if (rise.current === 0) burst.current = 0
+      rise.current = Math.min(1, rise.current + dt / RISE_SECONDS)
+    }
 
     // Fade the beam out as the camera nears it, so a fast camera never flies through a wall of light.
     let fade = 1
@@ -41,35 +42,37 @@ export default function Beacon({ active, explored }: { active: boolean; explored
       fade = THREE.MathUtils.clamp((dist - 2) / 5, 0, 1)
     }
 
-    if (explored && retract.current < 1 && !active && fade > 0.6) {
-      retract.current = Math.min(1, retract.current + dt / RETRACT_SECONDS)
-    }
-    const e = THREE.MathUtils.smoothstep(retract.current, 0, 1)
-    _colour.copy(LIVE).lerp(CLEARED, e)
-
-    // Shrink the beam down onto its base, keeping the bottom where it was.
-    const height = BEAM_HEIGHT * THREE.MathUtils.lerp(1, STUB, e)
+    // Ease out, so the beam shoots up and settles. It grows upwards from its base.
+    const e = 1 - (1 - rise.current) ** 3
+    const height = BEAM_HEIGHT * e
     for (const ref of [coreRef, haloRef]) {
       if (!ref.current) continue
-      ref.current.scale.y = height / BEAM_HEIGHT
+      ref.current.visible = e > 0
+      ref.current.scale.y = Math.max(height, 0.001) / BEAM_HEIGHT
       ref.current.position.y = BEAM_BASE + height / 2
-      ;(ref.current.material as THREE.MeshBasicMaterial).color.copy(_colour)
     }
     if (coreRef.current) (coreRef.current.material as THREE.MeshBasicMaterial).opacity = 0.7 * fade
     if (haloRef.current) (haloRef.current.material as THREE.MeshBasicMaterial).opacity = 0.08 * fade
 
     if (pulseRef.current) {
-      // Ripple outwards from the ring every 1.6 seconds, settling to stillness once explored.
-      const phase = (t % 1.6) / 1.6
       const mat = pulseRef.current.material as THREE.MeshBasicMaterial
-      pulseRef.current.scale.setScalar(1 + phase * 0.5)
-      mat.opacity = (1 - phase) * (active ? 0.7 : 0.25) * (1 - e)
-      mat.color.copy(_colour)
+      if (burst.current !== null) {
+        // One wide burst outwards as the beam ignites.
+        burst.current += dt
+        const b = Math.min(1, burst.current / BURST_SECONDS)
+        pulseRef.current.scale.setScalar(1 + b * 1.4)
+        mat.opacity = (1 - b) * 0.95
+        if (b === 1) burst.current = null
+      } else {
+        // Ripple outwards from the ring every 1.6 seconds.
+        const phase = (t % 1.6) / 1.6
+        pulseRef.current.scale.setScalar(1 + phase * 0.5)
+        mat.opacity = (1 - phase) * (active ? 0.7 : 0.25)
+      }
     }
     if (ringRef.current) {
-      const mat = ringRef.current.material as THREE.MeshBasicMaterial
-      mat.opacity = active ? 0.95 : 0.55
-      mat.color.copy(_colour)
+      // Unlit rings sit dimmer, so a lit project reads as done from across the world.
+      ;(ringRef.current.material as THREE.MeshBasicMaterial).opacity = active ? 0.95 : explored ? 0.55 : 0.35
     }
   })
 

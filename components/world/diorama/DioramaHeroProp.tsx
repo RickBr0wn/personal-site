@@ -37,6 +37,7 @@ export default function DioramaHeroProp({
   useEffect(() => {
     if (!isNear) return
     game.enterLevel(node.id)
+    game.explore(node.id)
     feel.focus = { x: nodePos.x, z: nodePos.z }
     return () => {
       game.leaveLevel(node.id)
