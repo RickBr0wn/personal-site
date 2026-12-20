@@ -27,6 +27,20 @@ const PageWipeContext = createContext<WipeNavigate>(() => {})
 const ROUTE_TIMEOUT_MS = 3000
 
 /**
+ * The volt stripe on the wipe's leading edge. Page snapshots can't carry extra paint, so this is
+ * a real element added just before the browser takes its "after" picture. Its own
+ * view-transition-name puts it on a layer above both pages, and its clip-path animation (started
+ * in step with the wipe) keeps it on the edge. It sits outside React's tree and is removed afterwards.
+ */
+function addEdgeStripe() {
+  const stripe = document.createElement('div')
+  stripe.className = 'page-wipe-edge'
+  stripe.setAttribute('aria-hidden', 'true')
+  document.body.appendChild(stripe)
+  return stripe
+}
+
+/**
  * Page transitions use the browser's View Transitions API: it freezes a screenshot of the
  * old page, lets the route change underneath, then animates between the two pictures
  * (see the ::view-transition rules in globals.css). Browsers without it, or visitors who
@@ -60,12 +74,14 @@ export function PageWipeProvider({ children }: { children: ReactNode }) {
       }
 
       running.current = true
+      let stripe: HTMLDivElement | null = null
       const transition = document.startViewTransition(
         () =>
           new Promise<void>(resolve => {
             if (samePage) {
               // Nothing to wait for: commit the state change now, before the "after" picture.
               flushSync(go)
+              stripe = addEdgeStripe()
               resolve()
               return
             }
@@ -73,13 +89,19 @@ export function PageWipeProvider({ children }: { children: ReactNode }) {
             const done = () => {
               clearTimeout(timer)
               pending.current = null
+              stripe = addEdgeStripe()
               resolve()
             }
             pending.current = { href, done }
             go()
           }),
       )
+      transition.ready.then(
+        () => stripe?.classList.add('is-running'),
+        () => {},
+      )
       transition.finished.finally(() => {
+        stripe?.remove()
         running.current = false
       })
     },
