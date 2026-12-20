@@ -47,13 +47,15 @@ interface PatrolBotsProps {
   characterRef: React.RefObject<Group | null>
   /** A bot caught the player. `respawned` is true when that used the last life. */
   onCaught: (respawned: boolean) => void
+  /** A bot has just spotted the player and is about to give chase. */
+  onSpotted: () => void
 }
 
-export default function PatrolBots({ characterRef, onCaught }: PatrolBotsProps) {
+export default function PatrolBots({ characterRef, onCaught, onSpotted }: PatrolBotsProps) {
   return (
     <>
       {HOMES.map((home, i) => (
-        <PatrolBot key={i} home={home} seed={i * 2.3} characterRef={characterRef} onCaught={onCaught} />
+        <PatrolBot key={i} home={home} seed={i * 2.3} characterRef={characterRef} onCaught={onCaught} onSpotted={onSpotted} />
       ))}
     </>
   )
@@ -67,7 +69,7 @@ interface PatrolBotProps extends PatrolBotsProps {
   seed: number
 }
 
-function PatrolBot({ home, seed, characterRef, onCaught }: PatrolBotProps) {
+function PatrolBot({ home, seed, characterRef, onCaught, onSpotted }: PatrolBotProps) {
   const root = useRef<Group>(null)
   const body = useRef<Group>(null)
   const eyeMat = useRef<MeshBasicMaterial>(null)
@@ -107,6 +109,7 @@ function PatrolBot({ home, seed, characterRef, onCaught }: PatrolBotProps) {
           s.mode = 'alert'
           s.timer = ALERT_TIME
           s.hop = 1
+          onSpotted()
         } else if (s.timer <= 0) {
           // Drift to a new spot near home every few seconds.
           const a = Math.random() * Math.PI * 2

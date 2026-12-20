@@ -240,6 +240,9 @@ export const INTRO_LINE = `Hi, I'm Richard. Grab the ${CHIP_COUNT} glowing data 
 /** Said the first time a patrol bot catches the player. */
 export const FIRST_CATCH_LINE = 'Ow! Patrol bots. They are slower than me: walk away, or Space to dash clear.'
 
+/** Shouted, one at random, when a patrol bot starts chasing. Keep them tiny. */
+export const HELP_LINES = ['Help!', 'Help! Bot!', 'Somebody help!', 'Eek! Help!', 'Not again! Help!', 'Leave me alone!']
+
 /** Said when the last life goes and the player is sent back to the centre. */
 export const RESPAWN_LINE = 'Rebooted at the centre. Lives topped up, and I kept my chips.'
 
