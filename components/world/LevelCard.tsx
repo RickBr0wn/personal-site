@@ -13,10 +13,9 @@ export default function LevelCard() {
   const levelId = useGame(s => s.level)
   const [dismissed, setDismissed] = useState<string | null>(null)
 
-  // Leaving a level forgets the dismissal, so coming back reopens the card.
-  useEffect(() => {
-    if (levelId === null) setDismissed(null)
-  }, [levelId])
+  // Leaving a level forgets the dismissal, so coming back reopens the card. Adjusted
+  // while rendering rather than in an effect, so there's no extra render pass.
+  if (levelId === null && dismissed !== null) setDismissed(null)
 
   const index = WORLD_NODES.findIndex(n => n.id === levelId)
   const node = index >= 0 ? WORLD_NODES[index] : null

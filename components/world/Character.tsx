@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useKeyboardControls } from '@react-three/drei'
 import * as THREE from 'three'
@@ -43,7 +43,7 @@ function angleDelta(from: number, to: number) {
 }
 
 export default function Character({ characterRef, walkTarget, dashRequest }: CharacterProps) {
-  const pose = useRef(createPose()).current
+  const [pose] = useState(createPose)
   const controls = usePlayerControls()
   const leanRef = useRef<Group>(null)
   const m = useRef({

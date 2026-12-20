@@ -13,17 +13,15 @@ export default function WorldHud() {
   // Count only ids still in the world, in case a saved id belongs to a project since removed.
   const explored = useGame(s => WORLD_NODES.filter(n => s.explored.includes(n.id)).length)
   const complete = found === TOTAL
-  const [banner, setBanner] = useState(false)
+  const [bannerDone, setBannerDone] = useState(false)
+  // A reset run (complete goes false) re-arms the banner for the next completion.
+  if (!complete && bannerDone) setBannerDone(false)
+  const banner = complete && !bannerDone
 
   useEffect(() => {
     if (!complete) return
-    setBanner(true)
-    const id = setTimeout(() => setBanner(false), 5000)
-    // If the run resets before the timer fires, hide the banner too, or it sticks.
-    return () => {
-      clearTimeout(id)
-      setBanner(false)
-    }
+    const id = setTimeout(() => setBannerDone(true), 5000)
+    return () => clearTimeout(id)
   }, [complete])
 
   return (
