@@ -8,7 +8,7 @@ import { readFile } from 'node:fs/promises'
 // with more than one child needs display: flex.
 
 export const shareImageSize = { width: 1200, height: 630 }
-export const shareImageAlt = 'Rick Brown: makes games and apps in Unity, C#, TypeScript and Swift.'
+export const shareImageAlt = 'Richard Brown: makes games and apps in Unity, C#, TypeScript and Swift.'
 
 const INK = '#0b0b0d'
 const BONE = '#f2f1ec'
@@ -103,7 +103,7 @@ export async function renderShareImage() {
         </div>
 
         <div style={{ position: 'absolute', left: 64, top: 104, display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', fontFamily: 'Anton', fontSize: 210, lineHeight: 0.92, color: BONE }}>RICK</div>
+          <div style={{ display: 'flex', fontFamily: 'Anton', fontSize: 210, lineHeight: 0.92, color: BONE }}>RICHARD</div>
           <div
             style={{
               display: 'flex',
