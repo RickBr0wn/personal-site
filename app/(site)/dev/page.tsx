@@ -1,214 +1,184 @@
-export const metadata = {
-  title: 'Dev | Rick Brown',
-  description: 'Development work and projects by Rick Brown.',
+import type { Metadata } from 'next'
+import { WORLD_NODES, levelNumber, projectLinks, type ProjectNodeData } from '@/components/world/worldConfig'
+import PlayWorldButton from '@/components/site/PlayWorldButton'
+import SectionLabel from '@/components/site/SectionLabel'
+
+export const metadata: Metadata = {
+  title: 'Projects | Rick Brown',
+  description: 'Games, web apps and Apple apps by Rick Brown. Every project is also a level in the 3D world.',
 }
 
-const skills = [
-  'TypeScript', 'React', 'Next.js', 'Node.js',
-  'PostgreSQL', 'MongoDB', 'HTML', 'CSS', 'Unity', 'C#',
-  'Swift', 'SwiftUI', 'AppKit',
+const LOADOUT = [
+  'Unity', 'C#', 'TypeScript', 'three.js', 'React', 'Next.js',
+  'Node.js', 'PostgreSQL', 'MongoDB', 'Swift', 'SwiftUI', 'AppKit',
 ]
 
-const groups = [
+// Games lead: the site is for a game dev, so that's what visitors see first.
+const GROUPS: { label: string; kinds: string[] }[] = [
+  { label: 'Games', kinds: ['Game'] },
+  { label: 'Web', kinds: ['Web'] },
+  { label: 'Apple', kinds: ['iOS', 'macOS'] },
+]
+
+const SIDE_QUESTS = [
   {
-    label: 'Web',
-    projects: [
-      {
-        title: 'hackshell.io',
-        description: 'Managed Kali Linux boxes for HTB and CTF players. Browser terminal plus SSH via Tailscale, no local setup required.',
-        href: 'https://hackshell-psi.vercel.app/',
-        github: 'https://github.com/RickBr0wn/hackshell.io',
-        year: '2026',
-      },
-      {
-        title: 'horse-racing',
-        description: 'Multiplayer horse racing party game. Players bet fake money on simulated races controlled by a host.',
-        href: 'https://horse-racing-five.vercel.app',
-        github: 'https://github.com/RickBr0wn/horse-racing',
-        year: '2026',
-      },
-      {
-        title: 'leafy-living',
-        description: 'Website for Leafy Living, a small UK brand about plants, handmade pots, and simple ways to make your home greener.',
-        href: 'http://leafy-living.com',
-        github: 'https://github.com/RickBr0wn/leafy-living',
-        year: '2026',
-      },
+    project: 'p5.js Web Editor',
+    projectUrl: 'https://github.com/processing/p5.js-web-editor',
+    items: [
+      { title: 'Add ability to toggle line numbers in accessibility settings', url: 'https://github.com/processing/p5.js-web-editor/pull/1146', status: 'Merged' },
+      { title: 'Add toast notification when creating a new file', url: 'https://github.com/processing/p5.js-web-editor/pull/1147', status: 'Merged' },
     ],
   },
   {
-    label: 'iOS',
-    projects: [
-      {
-        title: 'nurchi',
-        description: 'Raise a virtual pet. Keep it fed, keep it happy, try not to let it die. Built with Swift and SwiftUI.',
-        href: 'https://github.com/RickBr0wn/nurchi',
-        year: '2026',
-      },
-      {
-        title: 'Thrown',
-        description: 'iOS app for tracking pottery pieces through the making process, from first throw to final glaze. Built with Swift.',
-        href: 'https://github.com/RickBr0wn/claynote',
-        year: '2026',
-      },
-    ],
-  },
-  {
-    label: 'macOS',
-    projects: [
-      {
-        title: 'caffeine',
-        description: 'Menu bar app that keeps your display awake. Toggle on/off, set a countdown timer, and integrates with Siri and Shortcuts.',
-        href: 'https://github.com/RickBr0wn/caffeine',
-        year: '2026',
-      },
+    project: 'Nmap',
+    projectUrl: 'https://github.com/nmap/nmap',
+    items: [
+      { title: 'Fix implicit HTML decoding bug in nselib/url; add html_encode and html_decode', url: 'https://github.com/nmap/nmap/issues/3324', status: 'Pending review' },
     ],
   },
 ]
 
-export default function DevPage() {
+const projects = WORLD_NODES.filter(n => n.description)
+
+function ProjectTile({ node }: { node: ProjectNodeData }) {
+  const { primaryUrl, primaryLabel, sourceUrl, sourceLabel } = projectLinks(node)
+
+  return (
+    <article className="group relative flex flex-col border border-bone/10 bg-ink/70 p-6 transition-all duration-200 hover:border-volt hover:-translate-y-1">
+      <span aria-hidden className="absolute left-0 top-0 h-full w-[3px] bg-volt scale-y-0 origin-top transition-transform duration-200 group-hover:scale-y-100" />
+      <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.3em] uppercase">
+        <span className="text-volt">Lvl {levelNumber(node.id)}</span>
+        <span className="text-bone/40">
+          {node.kind} · {node.year}
+        </span>
+      </div>
+
+      <h3 className="mt-3 font-display uppercase text-4xl leading-none tracking-wide transition-colors group-hover:text-volt">
+        {node.label}
+      </h3>
+      <p className="mt-3 text-sm leading-relaxed text-bone/65">{node.description}</p>
+
+      <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Stack">
+        {node.stack.map(item => (
+          <li key={item} className="font-mono text-[10px] tracking-[0.2em] uppercase border border-bone/15 px-2 py-0.5 text-bone/70">
+            {item}
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-auto pt-6 flex items-center gap-5 font-mono text-[11px] tracking-[0.25em] uppercase">
+        {primaryUrl ? (
+          <a href={primaryUrl} target="_blank" rel="noopener noreferrer" className="text-volt hover:text-bone transition-colors">
+            ▶ {primaryLabel}
+          </a>
+        ) : (
+          <span className="text-bone/35">Private repo</span>
+        )}
+        {sourceUrl && (
+          <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="text-bone/55 hover:text-bone transition-colors">
+            {sourceLabel} ↗
+          </a>
+        )}
+      </div>
+    </article>
+  )
+}
+
+export default function ProjectsPage() {
+  let section = 0
+  const nextIndex = () => String(++section).padStart(2, '0')
+
   return (
     <>
-      <div className="mb-12">
-        <h1 className="text-4xl md:text-5xl font-bold text-zinc-100 mb-4">Dev</h1>
-        <p className="text-lg text-zinc-400 max-w-xl leading-relaxed">
-          I&apos;m self-taught, and a few years in. I work across three areas: web apps
-          with TypeScript and React, iOS apps with Swift and SwiftUI, and games with
-          Unity 6. I build things because I love it, not because it&apos;s my job.
+      <header className="mb-20">
+        <p className="kin-in font-mono text-xs tracking-[0.3em] uppercase text-volt">Level select</p>
+        <h1 className="kin-slam mt-3 font-display uppercase leading-[0.85] text-[clamp(4rem,13vw,9rem)]" style={{ animationDelay: '80ms' }}>
+          Projects
+        </h1>
+        <p className="kin-in mt-6 max-w-xl font-mono text-sm leading-relaxed text-bone/70" style={{ animationDelay: '200ms' }}>
+          Games first, then the web and Apple apps I build along the way. Every project here is also a level in the 3D
+          world, if you would rather walk to it.
         </p>
-      </div>
-
-      <section className="mb-12">
-        <h2 className="text-xs font-semibold text-zinc-600 uppercase tracking-widest mb-4">
-          Stack
-        </h2>
-        <div className="flex flex-wrap gap-2">
-          {skills.map(skill => (
-            <span
-              key={skill}
-              className="px-3 py-1 bg-zinc-800 text-zinc-300 rounded-full text-sm"
-            >
-              {skill}
-            </span>
-          ))}
+        <div className="kin-in mt-8" style={{ animationDelay: '280ms' }}>
+          <PlayWorldButton />
         </div>
-      </section>
+      </header>
 
-      <section className="mb-12">
-        <h2 className="text-xs font-semibold text-zinc-600 uppercase tracking-widest mb-4">
-          Open Source
-        </h2>
-        <div className="space-y-6">
-          <div>
-            <p className="text-sm text-zinc-500 mb-2">
-              <a
-                href="https://github.com/processing/p5.js-web-editor"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-zinc-400 hover:text-zinc-100 transition-colors"
-              >
-                p5.js Web Editor
-              </a>
-            </p>
-            <div className="space-y-3">
-              <div>
-                <a
-                  href="https://github.com/processing/p5.js-web-editor/pull/1146"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-zinc-100 hover:text-zinc-400 transition-colors"
-                >
-                  Add ability to toggle line numbers in accessibility settings ↗
-                </a>
+      <div className="space-y-20">
+        {GROUPS.map(group => {
+          const items = projects.filter(p => group.kinds.includes(p.kind))
+          if (items.length === 0) return null
+          return (
+            <section key={group.label}>
+              <SectionLabel index={nextIndex()}>{group.label}</SectionLabel>
+              <div className="grid gap-4 md:grid-cols-2">
+                {items.map(node => (
+                  <ProjectTile key={node.id} node={node} />
+                ))}
               </div>
-              <div>
-                <a
-                  href="https://github.com/processing/p5.js-web-editor/pull/1147"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-zinc-100 hover:text-zinc-400 transition-colors"
-                >
-                  Add toast notification when creating a new file ↗
-                </a>
-              </div>
-            </div>
-          </div>
-          <div>
-            <p className="text-sm text-zinc-500 mb-2">
-              <a
-                href="https://github.com/nmap/nmap"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-zinc-400 hover:text-zinc-100 transition-colors"
-              >
-                Nmap
-              </a>
-            </p>
-            <div className="space-y-3">
-              <div className="flex items-baseline gap-3">
-                <a
-                  href="https://github.com/nmap/nmap/issues/3324"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-zinc-100 hover:text-zinc-400 transition-colors"
-                >
-                  Fix implicit HTML decoding bug in nselib/url; add html_encode and html_decode ↗
-                </a>
-                <span className="text-xs text-zinc-600 shrink-0">pending review</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+            </section>
+          )
+        })}
 
-      <div className="space-y-12">
-        {groups.map(group => (
-          <section key={group.label}>
-            <h2 className="text-xs font-semibold text-zinc-600 uppercase tracking-widest mb-4">
-              {group.label}
-            </h2>
-            <div className="space-y-6">
-              {group.projects.map(project => (
-                <div key={project.title}>
-                  <div className="flex items-baseline justify-between mb-1">
-                    <div className="flex items-baseline gap-3">
+        <section>
+          <SectionLabel index={nextIndex()}>Side quests: open source</SectionLabel>
+          <div className="space-y-8">
+            {SIDE_QUESTS.map(quest => (
+              <div key={quest.project}>
+                <a
+                  href={quest.projectUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-display uppercase text-2xl tracking-wide hover:text-volt transition-colors"
+                >
+                  {quest.project}
+                </a>
+                <ul className="mt-3 space-y-2">
+                  {quest.items.map(item => (
+                    <li key={item.url} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <span
+                        className={`font-mono text-[10px] tracking-[0.2em] uppercase px-1.5 py-0.5 ${
+                          item.status === 'Merged' ? 'bg-volt text-ink' : 'border border-bone/25 text-bone/60'
+                        }`}
+                      >
+                        {item.status}
+                      </span>
                       <a
-                        href={project.href}
+                        href={item.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-medium text-zinc-100 hover:text-zinc-400 transition-colors"
+                        className="text-sm text-bone/80 hover:text-volt transition-colors"
                       >
-                        {project.title} ↗
+                        {item.title} ↗
                       </a>
-                      {'github' in project && (
-                        <a
-                          href={project.github}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs text-zinc-600 hover:text-zinc-400 transition-colors"
-                        >
-                          GitHub
-                        </a>
-                      )}
-                    </div>
-                    <span className="text-sm text-zinc-600 ml-4 shrink-0">{project.year}</span>
-                  </div>
-                  <p className="text-zinc-400 text-sm leading-relaxed">{project.description}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        ))}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <SectionLabel index={nextIndex()}>Loadout</SectionLabel>
+          <ul className="flex flex-wrap gap-2">
+            {LOADOUT.map(skill => (
+              <li key={skill} className="font-mono text-xs tracking-[0.15em] uppercase border border-bone/15 px-3 py-1.5 text-bone/80">
+                {skill}
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
 
-      <div className="mt-16 pt-8 border-t border-zinc-800">
+      <div className="mt-20">
         <a
           href="https://github.com/RickBr0wn"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-sm text-zinc-500 hover:text-zinc-300 transition-colors"
+          className="font-mono text-xs tracking-[0.25em] uppercase text-bone/50 hover:text-volt transition-colors"
         >
-          More projects on GitHub ↗
+          More on GitHub ↗
         </a>
       </div>
     </>

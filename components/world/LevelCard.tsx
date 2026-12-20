@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { WORLD_NODES } from './worldConfig'
+import { WORLD_NODES, levelNumber, projectLinks } from './worldConfig'
 import { useGame } from '@/lib/world/gameState'
 
 /**
@@ -21,9 +21,9 @@ export default function LevelCard() {
   const index = WORLD_NODES.findIndex(n => n.id === levelId)
   const node = index >= 0 ? WORLD_NODES[index] : null
   const open = node !== null && dismissed !== node.id
-  const hasLiveSite = node ? node.live !== node.github : false
-  const primaryUrl = node ? (hasLiveSite || node.publicSource ? node.live : null) : null
-  const sourceUrl = node && hasLiveSite && node.publicSource ? node.github : null
+  const links = node ? projectLinks(node) : null
+  const primaryUrl = links?.primaryUrl ?? null
+  const sourceUrl = links?.sourceUrl ?? null
 
   useEffect(() => {
     if (!open || !node) return
@@ -39,8 +39,8 @@ export default function LevelCard() {
 
   if (!open || !node) return null
 
-  const level = String(index + 1).padStart(2, '0')
-  const primaryLabel = node.liveLabel ?? (hasLiveSite ? (node.kind === 'Game' ? 'Play' : 'Visit') : 'Visit')
+  const level = levelNumber(node.id)
+  const { primaryLabel, sourceLabel } = projectLinks(node)
 
   return (
     <aside
@@ -92,7 +92,7 @@ export default function LevelCard() {
             className="flex-1 text-center border border-bone/30 font-mono text-xs tracking-[0.2em] uppercase px-4 py-3 hover:border-volt hover:text-volt transition-colors"
           >
             <span className="opacity-50 mr-2">[R]</span>
-            {node.githubLabel ?? 'Source'}
+            {sourceLabel}
           </a>
         )}
       </div>

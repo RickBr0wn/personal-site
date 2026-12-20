@@ -15,23 +15,17 @@ export type ProjectNodeData = {
   stack: string[]
   /** False for private repos: their links would 404 for visitors, so the card hides them. */
   publicSource: boolean
+  /** Longer write-up for the projects page. Nodes without one are world-only (hubs). */
+  description?: string
+  year?: string
 }
 
+// Order sets level numbers: games first, matching the projects page's sections.
 export const WORLD_NODES: ProjectNodeData[] = [
   {
-    id: 'hackshell',
-    kind: 'Web',
-    stack: ['Next.js', 'TypeScript', 'Supabase', 'Stripe', 'Docker'],
-    publicSource: false,
-    label: 'hackshell',
-    oneliner: 'Browser terminal for HTB and CTF players. SSH via Tailscale, no local setup.',
-    live: 'https://hackshell-psi.vercel.app/',
-    github: 'https://github.com/RickBr0wn/hackshell.io',
-    position: [17, 0, -5],
-    color: '#4f7ba3',
-  },
-  {
     id: 'horse-racing',
+    description: 'Multiplayer horse racing party game. Players bet fake money on simulated races controlled by a host.',
+    year: '2026',
     kind: 'Game',
     stack: ['Next.js', 'TypeScript', 'Prisma', 'Neon', 'Pusher'],
     publicSource: true,
@@ -43,19 +37,9 @@ export const WORLD_NODES: ProjectNodeData[] = [
     color: '#c9853a',
   },
   {
-    id: 'leafy-living',
-    kind: 'Web',
-    stack: ['Next.js', 'Tailwind', 'Resend'],
-    publicSource: false,
-    label: 'leafy living',
-    oneliner: 'A UK brand about plants, handmade pots, and making your home greener.',
-    live: 'http://leafy-living.com',
-    github: 'https://github.com/RickBr0wn/leafy-living',
-    position: [-12.5, 0, -12],
-    color: '#5a8a4a',
-  },
-  {
     id: 'nurchi',
+    description: 'Raise a virtual pet. Keep it fed, keep it happy, try not to let it die. Built with Swift and SwiftUI.',
+    year: '2026',
     kind: 'Game',
     stack: ['Swift', 'SwiftUI'],
     publicSource: false,
@@ -67,7 +51,37 @@ export const WORLD_NODES: ProjectNodeData[] = [
     color: '#b06080',
   },
   {
+    id: 'hackshell',
+    description: 'Managed Kali Linux boxes for HTB and CTF players. Browser terminal plus SSH via Tailscale, no local setup required.',
+    year: '2026',
+    kind: 'Web',
+    stack: ['Next.js', 'TypeScript', 'Supabase', 'Stripe', 'Docker'],
+    publicSource: false,
+    label: 'hackshell',
+    oneliner: 'Browser terminal for HTB and CTF players. SSH via Tailscale, no local setup.',
+    live: 'https://hackshell-psi.vercel.app/',
+    github: 'https://github.com/RickBr0wn/hackshell.io',
+    position: [17, 0, -5],
+    color: '#4f7ba3',
+  },
+  {
+    id: 'leafy-living',
+    description: 'Website for Leafy Living, a small UK brand about plants, handmade pots, and simple ways to make your home greener.',
+    year: '2026',
+    kind: 'Web',
+    stack: ['Next.js', 'Tailwind', 'Resend'],
+    publicSource: false,
+    label: 'leafy living',
+    oneliner: 'A UK brand about plants, handmade pots, and making your home greener.',
+    live: 'http://leafy-living.com',
+    github: 'https://github.com/RickBr0wn/leafy-living',
+    position: [-12.5, 0, -12],
+    color: '#5a8a4a',
+  },
+  {
     id: 'claynote',
+    description: 'iOS app for tracking pottery pieces through the making process, from first throw to final glaze.',
+    year: '2026',
     kind: 'iOS',
     stack: ['Swift', 'SwiftUI'],
     publicSource: false,
@@ -80,6 +94,8 @@ export const WORLD_NODES: ProjectNodeData[] = [
   },
   {
     id: 'caffeine',
+    description: 'Menu bar app that keeps your display awake. Toggle on or off, set a countdown timer, and control it with Siri and Shortcuts.',
+    year: '2026',
     kind: 'macOS',
     stack: ['Swift', 'AppKit', 'App Intents'],
     publicSource: true,
@@ -146,3 +162,30 @@ export const SPEECH_LINES = [
   'Open source contributor. Small PRs, real impact.',
   'Drop me a line: info@rickbrown.co.uk',
 ]
+
+/** Two-digit level number, shared by the world's level cards and the projects page. */
+export function levelNumber(id: string) {
+  return String(WORLD_NODES.findIndex(n => n.id === id) + 1).padStart(2, '0')
+}
+
+export type ProjectLinks = {
+  primaryUrl: string | null
+  primaryLabel: string
+  sourceUrl: string | null
+  sourceLabel: string
+}
+
+/**
+ * Which links a project shows. A live site gets Play (games) or Visit; a public
+ * repo with no live site gets Visit to the repo; private repos never link to
+ * their source, because visitors would hit a 404.
+ */
+export function projectLinks(node: ProjectNodeData): ProjectLinks {
+  const hasLiveSite = node.live !== node.github
+  return {
+    primaryUrl: hasLiveSite || node.publicSource ? node.live : null,
+    primaryLabel: node.liveLabel ?? (hasLiveSite && node.kind === 'Game' ? 'Play' : 'Visit'),
+    sourceUrl: hasLiveSite && node.publicSource ? node.github : null,
+    sourceLabel: node.githubLabel ?? 'Source',
+  }
+}
