@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { createAlienSystem } from '@/lib/title/aliens'
 
 // Streaks drift along one heading. z is depth (0.15 far .. 1 near): nearer
 // streaks move faster, draw longer and brighter, which gives cheap parallax.
@@ -15,16 +16,20 @@ const BONE = '242, 241, 236'
 const REPEL_RADIUS = 150
 
 interface KineticFieldProps {
-  /** Called on each click burst, so the page can shake the title. */
-  onBurst?: () => void
+  /** Called on each click, so the page can shake the title. Strength is 1 for a miss, 2 for a hit. */
+  onBurst?: (strength: number) => void
+  /** Called with the points for each alien shot down. */
+  onScore?: (points: number) => void
   /** Span that receives a live frames-per-second readout. */
   fpsRef?: React.RefObject<HTMLSpanElement | null>
 }
 
-export default function KineticField({ onBurst, fpsRef }: KineticFieldProps) {
+export default function KineticField({ onBurst, onScore, fpsRef }: KineticFieldProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const onBurstRef = useRef(onBurst)
   onBurstRef.current = onBurst
+  const onScoreRef = useRef(onScore)
+  onScoreRef.current = onScore
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -42,6 +47,10 @@ export default function KineticField({ onBurst, fpsRef }: KineticFieldProps) {
     let last = performance.now()
     let fpsFrames = 0
     let fpsTime = 0
+    // Canvas text can't read CSS variables, so resolve the mono font family once.
+    const monoFont =
+      getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim() || 'monospace'
+    const aliens = createAlienSystem(monoFont)
 
     const spawn = (anywhere: boolean): Streak => {
       const z = 0.15 + Math.random() ** 2 * 0.85
@@ -119,6 +128,9 @@ export default function KineticField({ onBurst, fpsRef }: KineticFieldProps) {
         ctx.stroke()
       }
 
+      aliens.update(dt, w, h)
+      aliens.draw(ctx)
+
       boost *= Math.pow(0.08, dt) // roughly 92% of the boost gone after a second
     }
 
@@ -152,13 +164,15 @@ export default function KineticField({ onBurst, fpsRef }: KineticFieldProps) {
     }
 
     const handleDown = (e: PointerEvent) => {
-      for (let i = 0; i < 36; i++) {
+      const points = aliens.hit(e.clientX, e.clientY)
+      if (points > 0) onScoreRef.current?.(points)
+      for (let i = 0; i < (points ? 60 : 36); i++) {
         const a = Math.random() * Math.PI * 2
         const v = 300 + Math.random() * 700
         sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1 })
       }
       boost = Math.min(boost + 3, 6)
-      onBurstRef.current?.()
+      onBurstRef.current?.(points ? 2 : 1)
     }
 
     resize()
