@@ -17,6 +17,8 @@ const WorldCanvas = dynamic(() => import('@/components/world/WorldCanvas'), {
 })
 
 const STACK = ['Unity', 'C#', 'TypeScript', 'three.js', 'Swift']
+const HI_SCORE_KEY = 'rick-title-hiscore'
+const pad = (n: number) => String(n).padStart(6, '0')
 
 type MenuItem = { label: string; hint: string; action: () => void }
 
@@ -25,6 +27,11 @@ export default function Home() {
   const router = useRouter()
   const shakeRef = useRef<HTMLDivElement>(null)
   const fpsRef = useRef<HTMLSpanElement>(null)
+  // Score lives in refs and is written straight to the DOM, so a hit doesn't re-render the page.
+  const scoreRef = useRef<HTMLSpanElement>(null)
+  const hiRef = useRef<HTMLSpanElement>(null)
+  const score = useRef(0)
+  const hiScore = useRef(0)
   const [selected, setSelected] = useState(0)
   const [stackIndex, setStackIndex] = useState(0)
 
@@ -39,19 +46,37 @@ export default function Home() {
     },
   ]
 
-  const shake = useCallback(() => {
+  const shake = useCallback((strength: number) => {
+    const s = strength
     shakeRef.current?.animate(
       [
         { transform: 'translate(0, 0)' },
-        { transform: 'translate(-6px, 3px)' },
-        { transform: 'translate(5px, -4px)' },
-        { transform: 'translate(-3px, -2px)' },
-        { transform: 'translate(2px, 2px)' },
+        { transform: `translate(${-6 * s}px, ${3 * s}px)` },
+        { transform: `translate(${5 * s}px, ${-4 * s}px)` },
+        { transform: `translate(${-3 * s}px, ${-2 * s}px)` },
+        { transform: `translate(${2 * s}px, ${2 * s}px)` },
         { transform: 'translate(0, 0)' },
       ],
-      { duration: 260, easing: 'ease-out' },
+      { duration: 220 + 80 * s, easing: 'ease-out' },
     )
   }, [])
+
+  const addScore = useCallback((points: number) => {
+    score.current += points
+    if (scoreRef.current) scoreRef.current.textContent = pad(score.current)
+    if (score.current > hiScore.current) {
+      hiScore.current = score.current
+      localStorage.setItem(HI_SCORE_KEY, String(hiScore.current))
+      if (hiRef.current) hiRef.current.textContent = pad(hiScore.current)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (is3D) return
+    hiScore.current = Number(localStorage.getItem(HI_SCORE_KEY)) || 0
+    if (hiRef.current) hiRef.current.textContent = pad(hiScore.current)
+    if (scoreRef.current) scoreRef.current.textContent = pad(score.current)
+  }, [is3D])
 
   useEffect(() => {
     if (is3D || motionReduced) return
@@ -96,7 +121,7 @@ export default function Home() {
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-ink text-bone select-none">
-      <KineticField onBurst={motionReduced ? undefined : shake} fpsRef={fpsRef} />
+      <KineticField onBurst={motionReduced ? undefined : shake} onScore={addScore} fpsRef={fpsRef} />
       <div className="pointer-events-none fixed inset-0 title-vignette" />
 
       <div ref={shakeRef} className="relative h-full flex flex-col px-6 md:px-12 py-6">
@@ -105,17 +130,21 @@ export default function Home() {
             <span className="text-volt">RB</span> / Rick Brown
           </span>
           <span className="kin-in text-right" style={{ animationDelay: '80ms' }}>
-            {!motionReduced && (
+            {motionReduced ? (
+              'South East, UK'
+            ) : (
               <>
-                FPS <span ref={fpsRef} className="text-bone tabular-nums">60</span>
+                Score <span ref={scoreRef} className="text-volt tabular-nums">000000</span>
                 <br />
+                Hi <span ref={hiRef} className="text-bone tabular-nums">000000</span>
+                <span className="mx-2 text-bone/30">·</span>
+                FPS <span ref={fpsRef} className="text-bone tabular-nums">60</span>
               </>
             )}
-            South East, UK
           </span>
         </header>
 
-        <main className="flex-1 flex flex-col justify-center">
+        <main className="flex-1 flex flex-col justify-center md:pl-[7vw]">
           <p
             className="kin-in font-mono text-xs md:text-sm tracking-[0.3em] uppercase text-volt mb-4"
             style={{ animationDelay: '120ms' }}
@@ -123,7 +152,7 @@ export default function Home() {
             Player one: Rick Brown
           </p>
 
-          <h1 className="font-display uppercase leading-[0.86] tracking-tight text-[clamp(3rem,16vw,13rem)]">
+          <h1 className="font-display uppercase leading-[0.86] tracking-tight text-[clamp(3rem,min(26vw,23vh),16rem)]">
             <span className="kin-slam block" style={{ animationDelay: '180ms' }}>
               Game
             </span>
@@ -133,7 +162,7 @@ export default function Home() {
           </h1>
 
           <p
-            className="kin-in mt-6 font-mono text-sm md:text-base text-bone/70 flex items-center gap-3"
+            className="kin-in mt-[2.5vh] font-mono text-sm md:text-base text-bone/70 flex items-center gap-3"
             style={{ animationDelay: '460ms' }}
           >
             <span>Builds in</span>
@@ -144,7 +173,7 @@ export default function Home() {
             </span>
           </p>
 
-          <nav aria-label="Main menu" className="mt-10 md:mt-14 flex flex-col items-start gap-1">
+          <nav aria-label="Main menu" className="mt-[5vh] flex flex-col items-start">
             {items.map((item, i) => {
               const active = i === selected
               return (
@@ -163,7 +192,7 @@ export default function Home() {
                     ▶
                   </span>
                   <span
-                    className={`font-display uppercase text-3xl md:text-4xl tracking-wide transition-all duration-150 ${
+                    className={`font-display uppercase text-[clamp(1.75rem,4.6vh,2.5rem)] leading-[1.15] tracking-wide transition-all duration-150 ${
                       active ? 'text-volt translate-x-2' : 'text-bone/50'
                     }`}
                   >
@@ -183,8 +212,8 @@ export default function Home() {
         </main>
 
         <footer className="flex items-end justify-between font-mono text-[11px] tracking-[0.25em] uppercase text-bone/40">
-          <span className="hidden md:inline">▲▼ select · Enter confirm{!motionReduced && ' · click anywhere'}</span>
-          <span>© {new Date().getFullYear()}</span>
+          <span className="hidden md:inline">▲▼ select · Enter confirm{!motionReduced && ' · shoot the ships'}</span>
+          <span>{!motionReduced && 'South East, UK · '}© {new Date().getFullYear()}</span>
         </footer>
       </div>
     </div>
