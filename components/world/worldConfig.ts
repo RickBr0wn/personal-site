@@ -139,17 +139,15 @@ export type CollectibleData = {
   position: [number, number, number]
 }
 
-// Spread between the project paths so finding them all means exploring the map.
-export const COLLECTIBLES: CollectibleData[] = [
-  { id: 'c1', position: [5, 0, 1.5] },
-  { id: 'c2', position: [-4.5, 0, 6] },
-  { id: 'c3', position: [-15, 0, -4] },
-  { id: 'c4', position: [14, 0, 2] },
-  { id: 'c5', position: [-6, 0, -15] },
-  { id: 'c6', position: [6, 0, -7] },
-  { id: 'c7', position: [15, 0, 14] },
-  { id: 'c8', position: [-16, 0, 9] },
-]
+/** How far short of its project a chip sits: just outside the level card's trigger. */
+const CHIP_OFFSET = PROXIMITY_RADIUS + 1
+
+// One chip per project, on that project's path, so heading to a project collects its chip on the way in.
+export const COLLECTIBLES: CollectibleData[] = WORLD_NODES.map(node => {
+  const [x, , z] = node.position
+  const k = 1 - CHIP_OFFSET / Math.hypot(x, z)
+  return { id: `chip-${node.id}`, position: [x * k, 0, z * k] }
+})
 
 /**
  * Said in pickup order, whichever chip it is, so they read as a story from the
