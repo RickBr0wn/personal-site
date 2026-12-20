@@ -18,7 +18,7 @@ interface DioramaHeroPropProps {
 }
 
 /**
- * Renders inside an already-positioned DioramaBase (local origin, not node.position) —
+ * Renders inside an already-positioned DioramaBase (local origin, not node.position):
  * proximity/walk-to still use the node's absolute world position since the character is
  * never nested under a diorama's transform.
  */

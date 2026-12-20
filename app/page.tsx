@@ -169,15 +169,15 @@ export default function Home() {
               className="kin-in font-mono text-xs md:text-sm tracking-[0.3em] uppercase text-volt mb-4"
               style={{ animationDelay: '120ms' }}
             >
-              Player one: Rick Brown
+              Player one
             </p>
 
             <h1 className="font-display uppercase leading-[0.86] tracking-tight text-[clamp(3rem,min(26vw,23vh),16rem)]">
               <span className="kin-slam block" style={{ animationDelay: '180ms' }}>
-                Game
+                Rick
               </span>
               <span className="kin-slam block title-outline" style={{ animationDelay: '300ms' }}>
-                Dev
+                Brown
               </span>
             </h1>
 
@@ -185,7 +185,7 @@ export default function Home() {
               className="kin-in mt-[2.5vh] font-mono text-sm md:text-base text-bone/70 flex items-center gap-3"
               style={{ animationDelay: '460ms' }}
             >
-              <span>Builds in</span>
+              <span>Makes games and apps in</span>
               <span className="inline-block overflow-hidden h-[1.5em] align-bottom">
                 <span key={stackIndex} className="block text-bone stack-tick">
                   {STACK[stackIndex]}
