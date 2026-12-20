@@ -78,6 +78,51 @@
   }
 }
 
+/* Title arcade (components/title/Arcade.tsx) */
+@layer components {
+  /* Start and game over screens: centred over the play field, dimmed so the type reads. */
+  .arcade-overlay {
+    /* Pushed below centre so the title clears the formation at the top. */
+    @apply absolute inset-0 flex flex-col items-center justify-center pt-[22%];
+    background: radial-gradient(ellipse at center, rgba(11, 11, 13, 0.85) 30%, rgba(11, 11, 13, 0.35) 75%);
+  }
+
+  .arcade-blink {
+    animation: arcade-blink 1s steps(1, end) infinite;
+  }
+
+  /* Game over holds back its prompt for a second, matching the engine's restart delay. */
+  .arcade-late {
+    opacity: 0;
+    animation: arcade-blink 1s steps(1, end) 1s infinite;
+  }
+
+  .arcade-wave {
+    opacity: 0;
+    animation: arcade-wave 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@keyframes arcade-blink {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes arcade-wave {
+  0% { opacity: 0; transform: translateX(-20%) skewX(-12deg); }
+  20% { opacity: 1; transform: translateX(0) skewX(0); }
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-blink,
+  .arcade-late {
+    animation: none;
+    opacity: 1;
+  }
+}
+
 /* World overlays */
 @layer components {
   .level-card {

@@ -14,13 +14,12 @@ export default function ArcadePage() {
         <button onClick={exit} className="text-bone/70 hover:text-volt transition-colors">
           <span className="text-volt">◀</span> Title
         </button>
-        <span className="text-volt">Defend the grid</span>
+        <span className="text-bone/40">Arcade</span>
       </header>
-      <Arcade onExit={exit} className="flex-1 mx-3 border border-volt/30" />
-      <p className="px-5 py-4 text-center font-mono text-[11px] tracking-[0.25em] uppercase text-bone/40">
-        <span className="[@media(pointer:coarse)]:hidden">← → move · Space fire · Esc exit</span>
-        <span className="hidden [@media(pointer:coarse)]:inline">Hold and drag to move and fire</span>
-      </p>
+      <div className="flex-1 min-h-0 flex items-center justify-center px-4 pb-6">
+        {/* Width capped by height too, so the whole screen and its HUD fit without scrolling. */}
+        <Arcade onExit={exit} className="w-full max-w-[min(100%,calc((100dvh-170px)*0.8))]" />
+      </div>
     </div>
   )
 }
