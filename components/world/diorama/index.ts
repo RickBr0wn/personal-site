@@ -24,6 +24,6 @@ export const DIORAMAS: Record<string, ComponentType<DioramaComponentProps>> = {
   'leafy-living': Greenhouse,
   nurchi: PetPen,
   claynote: PotteryStudio,
-  caffeine: CoffeeCart,
+  perkolate: CoffeeCart,
   'open-source': WorkshopShed,
 }
