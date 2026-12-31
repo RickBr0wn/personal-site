@@ -13,6 +13,8 @@ import MessyRoom from './MessyRoom'
 import CardboardCar from './CardboardCar'
 import HomeComputer from './HomeComputer'
 import BarbellRack from './BarbellRack'
+import TerminalWall from './TerminalWall'
+import CafeTable from './CafeTable'
 import WorkshopShed from './WorkshopShed'
 
 export interface DioramaComponentProps {
@@ -33,5 +35,7 @@ export const DIORAMAS: Record<string, ComponentType<DioramaComponentProps>> = {
   'cardboard-contraptions': CardboardCar,
   'c64-reference': HomeComputer,
   forge: BarbellRack,
+  devtop: TerminalWall,
+  fluente: CafeTable,
   'open-source': WorkshopShed,
 }

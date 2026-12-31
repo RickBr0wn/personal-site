@@ -6,7 +6,7 @@ import SectionLabel from '@/components/site/SectionLabel'
 
 export const metadata: Metadata = {
   title: 'Projects | Richard Brown',
-  description: 'Games, web apps and Apple apps by Richard Brown. Every project is also a level in the 3D world.',
+  description: 'Games, web apps, Apple apps and tools by Richard Brown. Every project is also a level in the 3D world.',
 }
 
 const LOADOUT = [
@@ -19,6 +19,7 @@ const GROUPS: { label: string; kinds: string[] }[] = [
   { label: 'Games', kinds: ['Game'] },
   { label: 'Web', kinds: ['Web'] },
   { label: 'Apple', kinds: ['iOS', 'macOS'] },
+  { label: 'Tools', kinds: ['Tool'] },
 ]
 
 const SIDE_QUESTS = [
@@ -107,8 +108,8 @@ export default function ProjectsPage() {
           Projects
         </h1>
         <p className="kin-in mt-6 max-w-xl font-mono text-sm leading-relaxed text-bone/70" style={{ animationDelay: '200ms' }}>
-          Games first, then the web and Apple apps I build along the way. Every project here is also a level in the 3D
-          world, if you would rather walk to it.
+          Games first, then the web apps, Apple apps and tools I build along the way. Every project here is also a level
+          in the 3D world, if you would rather walk to it.
         </p>
         <div className="kin-in mt-8" style={{ animationDelay: '280ms' }}>
           <PlayWorldButton />

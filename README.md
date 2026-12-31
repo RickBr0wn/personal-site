@@ -11,7 +11,7 @@ The site is built like a game. The homepage is a title screen with a reactive st
 | Route | What it is |
 |---|---|
 | `/` | Title screen. Choose **Play** to enter the 3D world |
-| `/dev` | Level select: projects grouped as games, web and Apple, plus open source and skills |
+| `/dev` | Level select: projects grouped as games, web, Apple and tools, plus open source and skills |
 | `/about` | Player profile: stats, bio and contact |
 
 Link previews (`/opengraph-image`, `/twitter-image`) are generated at build time.
