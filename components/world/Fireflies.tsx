@@ -3,8 +3,8 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { WORLD } from '@/lib/world/palette'
 
-const COUNT = 140
-const AREA = 40
+const COUNT = 300
+const AREA = 64
 const HEIGHT = 6
 
 /**

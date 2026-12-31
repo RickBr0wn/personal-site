@@ -12,6 +12,7 @@ import { game } from '@/lib/world/gameState'
 import { WORLD } from '@/lib/world/palette'
 import { toonGradientMap } from '@/lib/world/toonGradient'
 import { pushOut } from '@/lib/world/collision'
+import { DISTRICTS, patrolHome } from '@/lib/world/districts'
 
 // Gentle by design: bots are slower than the player (5) and give up quickly,
 // so walking away always works and a dash makes it easy.
@@ -33,14 +34,11 @@ const REPLY_DELAY = 0.7 // a beat after the player's cry, so it reads as an answ
 const REPLY_TIME = 2.2
 const BOT_ACCENT = 'rgba(255, 150, 70, 0.75)' // matches the alert eye
 
-/** Homes sit in open ground, well clear of the centre, the projects and each other. */
-// One per quarter of the stage, each at least 7.5 from every project so patrols stay out of level triggers.
-const HOMES = [
-  new THREE.Vector3(9.5, 0, -3),
-  new THREE.Vector3(-14, 0, -3.5),
-  new THREE.Vector3(13, 0, 14),
-  new THREE.Vector3(-5, 0, -16),
-]
+/** One bot guards each district's main road, clear of every plot so patrols stay out of level triggers. */
+const HOMES = DISTRICTS.map(d => {
+  const [x, z] = patrolHome(d)
+  return new THREE.Vector3(x, 0, z)
+})
 
 const EYE_CALM: [number, number, number] = [0.5, 1.6, 2.2]
 const EYE_ALERT: [number, number, number] = [2.6, 0.9, 0.3]

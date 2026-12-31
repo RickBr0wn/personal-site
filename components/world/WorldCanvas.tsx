@@ -20,7 +20,10 @@ import Fence from './Fence'
 import Skyline from './Skyline'
 import Monument from './Monument'
 import Finale from './Finale'
-import Path from './Path'
+import Roads from './Roads'
+import Gates from './Gates'
+import Landmarks from './Landmarks'
+import SunLight from './SunLight'
 import Dust from './Dust'
 import Fireflies from './Fireflies'
 import PatrolBots from './PatrolBots'
@@ -136,26 +139,17 @@ export default function WorldCanvas() {
         style={{ width: '100%', height: '100%' }}
       >
         <color attach="background" args={[WORLD.sky]} />
-        <fog attach="fog" args={[WORLD.fog, 18, 52]} />
+        <fog attach="fog" args={[WORLD.fog, 22, 72]} />
         <ambientLight intensity={0.7} color="#c9d2e6" />
         <hemisphereLight args={['#8b97b8', WORLD.ink, 0.6]} />
         {/* Lime back light gives the character and dioramas a rim against the dark. */}
         <directionalLight position={[-4, 6, -8]} intensity={1.4} color={WORLD.volt} />
-        <directionalLight
-          position={[3, 8, 5]}
-          intensity={1.5}
-          color="#e6ebff"
-          castShadow
-          shadow-mapSize={[1024, 1024]}
-          shadow-camera-far={60}
-          shadow-camera-left={-22}
-          shadow-camera-right={22}
-          shadow-camera-top={22}
-          shadow-camera-bottom={-22}
-        />
+        <SunLight characterRef={characterRef} />
         <Skyline />
         <Floor onFloorClick={handleFloorClick} onFloorDoubleClick={handleFloorDoubleClick} />
-        <Path />
+        <Roads />
+        <Gates />
+        <Landmarks />
         <Fence />
         <Monoliths />
         <Blocks />

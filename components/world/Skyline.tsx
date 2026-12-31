@@ -6,14 +6,14 @@ function rand(seed: number) {
 }
 
 const COLORS = [WORLD.silhouette, WORLD.scenery]
-const COUNT = 30
+const COUNT = 40
 
 // Far-off blocks that sink into the fog, giving the stage a horizon.
 const BLOCKS = Array.from({ length: COUNT }, (_, i) => {
   const angle = (i / COUNT) * Math.PI * 2 + rand(i * 5) * 0.3
-  const radius = 36 + rand(i * 9) * 12
-  const height = 4 + rand(i * 17) * 10
-  const width = 3 + rand(i * 13) * 5
+  const radius = 56 + rand(i * 9) * 14
+  const height = 6 + rand(i * 17) * 14
+  const width = 4 + rand(i * 13) * 6
   const depth = 3 + rand(i * 21) * 4
   return {
     position: [Math.cos(angle) * radius, height / 2, Math.sin(angle) * radius] as [number, number, number],

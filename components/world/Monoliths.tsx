@@ -1,18 +1,20 @@
 import { toonGradientMap as gradientMap } from '@/lib/world/toonGradient'
 import { Edges } from '@react-three/drei'
 import { WORLD, VOLT_GLOW } from '@/lib/world/palette'
+import { FENCE_HALF } from '@/lib/world/districts'
 
 function rand(seed: number) {
   return (((Math.sin(seed * 127.1 + 311.7) * 43758.5453) % 1) + 1) % 1
 }
 
 const COLORS = [WORLD.scenery, WORLD.sceneryAlt]
-const COUNT = 44
+const COUNT = 60
 
-// A loose ring of dark slabs around the stage, standing where the old forest was.
+// A loose, square ring of dark slabs just outside the fence.
 const MONOLITHS = Array.from({ length: COUNT }, (_, i) => {
   const angle = (i / COUNT) * Math.PI * 2 + rand(i * 3) * 0.5
-  const radius = 22 + rand(i * 7) * 14
+  // Dividing by the longer axis turns the circle into a square, so corners stay outside the fence too.
+  const radius = (FENCE_HALF + 2.5 + rand(i * 7) * 13) / Math.max(Math.abs(Math.cos(angle)), Math.abs(Math.sin(angle)))
   const height = 1.4 + rand(i * 11) * 3.4
   const width = 0.45 + rand(i * 17) * 0.6
   const depth = 0.35 + rand(i * 19) * 0.5
