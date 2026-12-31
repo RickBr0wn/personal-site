@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import { WORLD_NODES, levelNumber, projectLinks, type ProjectNodeData } from '@/components/world/worldConfig'
 import PlayWorldButton from '@/components/site/PlayWorldButton'
 import SectionLabel from '@/components/site/SectionLabel'
@@ -46,6 +47,16 @@ function ProjectTile({ node }: { node: ProjectNodeData }) {
   return (
     <article className="group relative flex flex-col border border-bone/10 bg-ink/70 p-6 transition-all duration-200 hover:border-volt hover:-translate-y-1">
       <span aria-hidden className="absolute left-0 top-0 h-full w-[3px] bg-volt scale-y-0 origin-top transition-transform duration-200 group-hover:scale-y-100" />
+      {node.image && (
+        <Image
+          src={node.image.src}
+          alt={node.image.alt}
+          width={880}
+          height={550}
+          sizes="(min-width: 768px) 440px, 100vw"
+          className="mb-5 w-full border border-bone/10"
+        />
+      )}
       <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.3em] uppercase">
         <span className="text-volt">Lvl {levelNumber(node.id)}</span>
         <span className="text-bone/40">
@@ -72,7 +83,7 @@ function ProjectTile({ node }: { node: ProjectNodeData }) {
             ▶ {primaryLabel}
           </a>
         ) : (
-          <span className="text-bone/35">Private repo</span>
+          <span className="text-bone/35">{node.status ?? 'Private repo'}</span>
         )}
         {sourceUrl && (
           <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="text-bone/55 hover:text-bone transition-colors">
