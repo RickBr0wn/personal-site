@@ -26,7 +26,7 @@ export type ProjectNodeData = {
   color: string
   liveLabel?: string
   githubLabel?: string
-  /** Shown on the level card, e.g. "Game" or "iOS". */
+  /** Shown on the level card, e.g. "Game" or "iOS". The projects page groups by it. */
   kind: string
   stack: string[]
   /** False for private repos: their links would 404 for visitors, so the card hides them. */
@@ -193,6 +193,37 @@ const PROJECTS: Omit<ProjectNodeData, 'plot' | 'position'>[] = [
     github: 'https://github.com/RickBr0wn/forge',
     district: 'apple',
     color: '#ff5a1f',
+  },
+  {
+    id: 'devtop',
+    description: 'A terminal dashboard for coding agents working in several projects at once. It shows which are running, which are waiting for me and what each one just did, and jumps straight to the one that needs an answer. I use it every day.',
+    year: '2026',
+    kind: 'Tool',
+    stack: ['Go', 'Bubble Tea', 'tmux'],
+    publicSource: false,
+    image: { src: '/projects/devtop.webp', alt: 'Devtop in a terminal: an activity graph, four demo projects with their status, and a live event feed' },
+    label: 'Devtop',
+    oneliner: 'One screen for all my coding agents: who is running, who is stuck and who needs me.',
+    live: 'https://github.com/RickBr0wn/devtop',
+    github: 'https://github.com/RickBr0wn/devtop',
+    district: 'lab',
+    color: '#a6e22e',
+  },
+  {
+    id: 'fluente',
+    description: 'A Spanish speaking coach for iPhone, for people who know plenty of words but freeze when somebody talks to them. You practise out loud with characters from Spain and Latin America, and get your mistakes corrected as you go. It is an early prototype: I am still choosing the technology behind the voices.',
+    year: '2026',
+    kind: 'iOS',
+    stack: ['Swift', 'SwiftUI', 'TypeScript'],
+    publicSource: false,
+    status: 'Prototype',
+    image: { src: '/projects/fluente.webp', alt: 'Three demo conversations in the Fluente test app, each with one of the learner\'s mistakes corrected' },
+    label: 'Fluente',
+    oneliner: 'Practise Spanish out loud, before the real conversation happens.',
+    live: 'https://github.com/RickBr0wn/fluente',
+    github: 'https://github.com/RickBr0wn/fluente',
+    district: 'lab',
+    color: '#ff6b4a',
   },
   {
     id: 'github',
