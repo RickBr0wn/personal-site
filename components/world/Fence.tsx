@@ -1,8 +1,8 @@
 import { toonGradientMap as gradientMap } from '@/lib/world/toonGradient'
 import { WORLD, VOLT_GLOW } from '@/lib/world/palette'
+import { FENCE_HALF } from '@/lib/world/districts'
 
 const POST_COLOR = WORLD.sceneryAlt
-export const FENCE_HALF = 20
 
 const POST_SPACING = 2
 const POST_HEIGHT = 1.1

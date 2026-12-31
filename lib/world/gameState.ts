@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
-import { CHIP_COUNT, WORLD_NODES } from '@/components/world/worldConfig'
+import { CHIP_COUNT, WORLD_NODES, districtNodes } from '@/components/world/worldConfig'
+import { DISTRICTS, type DistrictId } from './districts'
 
 // Game state shared between the 3D scene (which detects events) and the DOM
 // overlays (level card, HUD), which live outside the <Canvas>. A tiny store with
@@ -25,7 +26,7 @@ export type GameState = {
    * ended: the end card is showing. free: card dismissed, wandering a finished world.
    */
   phase: 'playing' | 'finale' | 'ended' | 'free'
-  /** A short banner for finishing one of the two goals, cleared by the HUD. */
+  /** A short banner for finishing a goal or a district, cleared by the HUD. */
   cheer: { title: string; line: string } | null
 }
 
@@ -53,6 +54,12 @@ const beamsDone = (s: GameState) => WORLD_NODES.every(n => s.explored.includes(n
 export const runComplete = (s: GameState) => chipsDone(s) && beamsDone(s)
 export const exploredCount = (s: GameState) => WORLD_NODES.filter(n => s.explored.includes(n.id)).length
 
+/** Every project in the district has its beam lit, so its gate and landmark light up too. */
+export const districtLit = (s: GameState, id: DistrictId) => {
+  const nodes = districtNodes(id)
+  return nodes.length > 0 && nodes.every(n => s.explored.includes(n.id))
+}
+
 /** After a goal moves on, start the finale if the run is now complete, or cheer the goal just finished. */
 function afterProgress(before: GameState) {
   if (state.phase !== 'playing') return
@@ -62,6 +69,9 @@ function afterProgress(before: GameState) {
     set({ cheer: { title: 'All data found', line: 'Now light every project' } })
   } else if (beamsDone(state) && !beamsDone(before)) {
     set({ cheer: { title: 'Every project lit', line: 'Now find the data' } })
+  } else {
+    const lit = DISTRICTS.find(d => districtLit(state, d.id) && !districtLit(before, d.id))
+    if (lit) set({ cheer: { title: 'District complete', line: `${lit.name} lit up` } })
   }
 }
 

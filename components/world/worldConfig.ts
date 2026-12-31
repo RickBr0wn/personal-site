@@ -1,5 +1,14 @@
-import type { Obstacle } from '@/lib/world/collision'
+import { pushOut, type Obstacle } from '@/lib/world/collision'
 import { ELEVATED_PLATFORM, stepsFootprint } from '@/lib/world/dioramaGeometry'
+import {
+  DISTRICTS,
+  FENCE_HALF,
+  GATE_HALF_WIDTH,
+  gatePosition,
+  landmarkPosition,
+  plotPosition,
+  type DistrictId,
+} from '@/lib/world/districts'
 
 export const PROXIMITY_RADIUS = 2.5
 
@@ -9,6 +18,10 @@ export type ProjectNodeData = {
   oneliner: string
   live: string
   github: string
+  district: DistrictId
+  /** Its place among the district's plots, counting from 0. */
+  plot: number
+  /** Worked out from the district and plot, never set by hand. */
   position: [number, number, number]
   color: string
   liveLabel?: string
@@ -25,8 +38,9 @@ export type ProjectNodeData = {
   year?: string
 }
 
-// Order sets level numbers: games first, matching the projects page's sections.
-export const WORLD_NODES: ProjectNodeData[] = [
+// Order sets level numbers: games first, matching the projects page's sections. It also
+// sets plots: each project takes the next free one in its district.
+const PROJECTS: Omit<ProjectNodeData, 'plot' | 'position'>[] = [
   {
     id: 'horse-racing',
     description: 'Multiplayer horse racing party game. Players bet fake money on simulated races controlled by a host.',
@@ -38,7 +52,7 @@ export const WORLD_NODES: ProjectNodeData[] = [
     oneliner: 'Multiplayer horse racing party game. Bet fake money, pick your horse.',
     live: 'https://horse-racing-five.vercel.app',
     github: 'https://github.com/RickBr0wn/horse-racing',
-    position: [9.5, 0, 6.5],
+    district: 'games',
     color: '#c9853a',
   },
   {
@@ -52,7 +66,7 @@ export const WORLD_NODES: ProjectNodeData[] = [
     oneliner: 'Raise a virtual pet. Keep it fed, keep it happy, try not to let it die.',
     live: 'https://github.com/RickBr0wn/nurchi',
     github: 'https://github.com/RickBr0wn/nurchi',
-    position: [10.5, 0, -14],
+    district: 'games',
     color: '#b06080',
   },
   {
@@ -67,7 +81,7 @@ export const WORLD_NODES: ProjectNodeData[] = [
     oneliner: 'Browser terminal for HTB and CTF players. SSH via Tailscale, no local setup.',
     live: 'https://hackshell-psi.vercel.app/',
     github: 'https://github.com/RickBr0wn/hackshell.io',
-    position: [17, 0, -5],
+    district: 'web',
     color: '#4f7ba3',
   },
   {
@@ -81,7 +95,7 @@ export const WORLD_NODES: ProjectNodeData[] = [
     oneliner: 'A UK brand about plants, handmade pots, and making your home greener.',
     live: 'http://leafy-living.com',
     github: 'https://github.com/RickBr0wn/leafy-living',
-    position: [-12.5, 0, -12],
+    district: 'web',
     color: '#5a8a4a',
   },
   {
@@ -96,7 +110,7 @@ export const WORLD_NODES: ProjectNodeData[] = [
     oneliner: 'Tracking pottery pieces from first touch to final glaze.',
     live: 'https://github.com/RickBr0wn/claynote',
     github: 'https://github.com/RickBr0wn/claynote',
-    position: [-9.5, 0, 15],
+    district: 'apple',
     color: '#b05a3a',
   },
   {
@@ -110,7 +124,7 @@ export const WORLD_NODES: ProjectNodeData[] = [
     oneliner: 'Keeps your Mac display awake. Menu bar toggle, timer, Siri support.',
     live: 'https://github.com/RickBr0wn/perkolate',
     github: 'https://github.com/RickBr0wn/perkolate',
-    position: [-11, 0, 3],
+    district: 'apple',
     color: '#5a7a9a',
   },
   {
@@ -122,7 +136,7 @@ export const WORLD_NODES: ProjectNodeData[] = [
     oneliner: 'The rest of the work lives here.',
     live: 'https://github.com/RickBr0wn',
     github: 'https://github.com/RickBr0wn',
-    position: [1, 0, -11.5],
+    district: 'lab',
     color: '#8a8070',
   },
   {
@@ -134,12 +148,19 @@ export const WORLD_NODES: ProjectNodeData[] = [
     oneliner: 'Merged PRs to p5.js Web Editor. Nmap fix pending review.',
     live: 'https://github.com/processing/p5.js-web-editor/pulls?q=author%3ARickBr0wn',
     github: 'https://github.com/nmap/nmap/issues/3324',
-    position: [2, 0, 10.8],
+    district: 'lab',
     color: '#7a5a9a',
     liveLabel: 'p5.js',
     githubLabel: 'Nmap',
   },
 ]
+
+export const WORLD_NODES: ProjectNodeData[] = PROJECTS.map((project, i) => {
+  const plot = PROJECTS.slice(0, i).filter(p => p.district === project.district).length
+  return { ...project, plot, position: plotPosition(project.district, plot) }
+})
+
+export const districtNodes = (id: DistrictId) => WORLD_NODES.filter(n => n.district === id)
 
 export type CollectibleData = {
   id: string
@@ -147,13 +168,15 @@ export type CollectibleData = {
 }
 
 /** Where the stage's centrepiece stands. */
-export const MONUMENT_POSITION: [number, number, number] = [-3.5, 0, -7]
+export const MONUMENT_POSITION: [number, number, number] = [0, 0, -7]
 
 /** The player's body radius, for keeping it out of solid things. */
 const PLAYER_RADIUS = 0.35
+/** Every district landmark fits on a round base this wide. */
+export const LANDMARK_RADIUS = 1.8
 
 /**
- * Round footprints the player can't walk into: every project and the monument.
+ * Footprints the player can't walk into: projects, the monument, gate pylons and landmarks.
  * 1.5 covers the widest diorama platform (3 x 3), and stays inside the level
  * trigger, so walking up to a project still opens its card.
  */
@@ -173,6 +196,15 @@ export const OBSTACLES: Obstacle[] = [
     }
   }),
   { kind: 'circle', x: MONUMENT_POSITION[0], z: MONUMENT_POSITION[2], r: 1.5 + PLAYER_RADIUS },
+  ...DISTRICTS.flatMap(d => {
+    const [gx, gz] = gatePosition(d)
+    const [lx, lz] = landmarkPosition(d)
+    return [
+      { kind: 'circle' as const, x: gx - GATE_HALF_WIDTH, z: gz, r: 0.25 + PLAYER_RADIUS },
+      { kind: 'circle' as const, x: gx + GATE_HALF_WIDTH, z: gz, r: 0.25 + PLAYER_RADIUS },
+      { kind: 'circle' as const, x: lx, z: lz, r: LANDMARK_RADIUS + PLAYER_RADIUS },
+    ]
+  }),
 ]
 
 /**
@@ -185,34 +217,36 @@ export function triggerRadius(node: ProjectNodeData) {
   return steps.zMax + PLAYER_RADIUS + 0.15
 }
 
-/** One chip per project, so the count matches the speech lines. */
-export const CHIP_COUNT = WORLD_NODES.length
-
 // Scatter rules. Chips keep well clear of the level triggers: a chip's speech
 // bubble and a level card opening at the same moment fight for attention.
-const STAGE_HALF = 17.5 // inside the fence, with room to turn
+const STAGE_HALF = FENCE_HALF - 2.5 // inside the fence, with room to turn
 const SPAWN_CLEARANCE = 4
 const LEVEL_CLEARANCE = 2 // beyond each project's trigger: pickup reach plus a margin
-const MONUMENT_CLEARANCE = 2.5
-const CHIP_SPACING = 5
+const CHIP_SPACING = 12
+const MAX_ROUNDS = 40
 
 /**
  * Place the chips at random across the stage, so each visit is a fresh hunt.
  * Rejection sampling: try random points and keep the ones that break no rule.
- * If the rules can't all be met, the spacing between chips relaxes first.
+ * If the rules can't all be met, the spacing between chips and the room around
+ * projects relax a little each round. The last round takes any point it's given,
+ * so however crowded the stage gets, this always ends with a full set of chips.
  */
 export function scatterChips(random: () => number = Math.random): CollectibleData[] {
   const placed: [number, number][] = []
-  for (let spacing = CHIP_SPACING; placed.length < CHIP_COUNT; spacing *= 0.8) {
-    for (let attempt = 0; attempt < 2000 && placed.length < CHIP_COUNT; attempt++) {
+  for (let round = 0, slack = 1; placed.length < CHIP_COUNT; round++, slack *= 0.8) {
+    for (let attempt = 0; attempt < 500 && placed.length < CHIP_COUNT; attempt++) {
       const x = (random() * 2 - 1) * STAGE_HALF
       const z = (random() * 2 - 1) * STAGE_HALF
       const clear =
         Math.hypot(x, z) >= SPAWN_CLEARANCE &&
-        Math.hypot(x - MONUMENT_POSITION[0], z - MONUMENT_POSITION[2]) >= MONUMENT_CLEARANCE &&
-        WORLD_NODES.every(n => Math.hypot(x - n.position[0], z - n.position[2]) >= triggerRadius(n) + LEVEL_CLEARANCE) &&
-        placed.every(([px, pz]) => Math.hypot(x - px, z - pz) >= spacing)
-      if (clear) placed.push([x, z])
+        WORLD_NODES.every(
+          n => Math.hypot(x - n.position[0], z - n.position[2]) >= triggerRadius(n) + LEVEL_CLEARANCE * slack,
+        ) &&
+        // Never inside something solid, where it might be out of reach.
+        OBSTACLES.every(o => !pushOut({ x, z }, o)) &&
+        placed.every(([px, pz]) => Math.hypot(x - px, z - pz) >= CHIP_SPACING * slack)
+      if (clear || round >= MAX_ROUNDS) placed.push([x, z])
     }
   }
   return placed.map(([x, z], i) => ({ id: `chip-${i}`, position: [x, 0, z] }))
@@ -229,10 +263,16 @@ export const SPEECH_LINES = [
   "I'm a self-taught developer, based in the South East of England.",
   'Gamer all my life. Now I make them: Unity and C#, three.js for the browser.',
   "This whole world is React and three.js. You're walking around my portfolio.",
-  'Swift when it lives on Apple kit: a Mac menu bar app and a virtual pet so far.',
+  'Swift when it lives on Apple kit: a virtual pet, a pottery journal and a Mac menu bar app.',
   'Away from the keyboard I throw pots. That is where Thrown came from.',
   'I have fixes merged into the p5.js Web Editor. One for Nmap is in review.',
 ]
+
+/**
+ * One chip per line, plus the last. Tied to the lines rather than the projects,
+ * so adding a project doesn't make the hunt longer.
+ */
+export const CHIP_COUNT = SPEECH_LINES.length + 1
 
 /** Said shortly after the player arrives, so they know to go chip hunting. */
 export const INTRO_LINE = `Hi, I'm Richard. Grab the ${CHIP_COUNT} glowing data chips: each one tells you something about me.`

@@ -23,7 +23,7 @@ function useWorldSounds() {
 
 const TOTAL = CHIP_COUNT
 
-/** Chip and project counters, lives, and a banner when one of the two goals is finished. */
+/** Chip and project counters, lives, and a banner when a goal or a district is finished. */
 export default function WorldHud() {
   useWorldSounds()
   const found = useGame(s => s.collected.length)
@@ -72,7 +72,7 @@ export default function WorldHud() {
 
       {cheer && (
         <div
-          key={cheer.title}
+          key={cheer.line}
           role="status"
           className="world-banner fixed z-50 top-1/4 left-1/2 -translate-x-1/2 text-center pointer-events-none"
         >

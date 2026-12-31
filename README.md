@@ -4,7 +4,7 @@
 
 Personal site for Richard Brown, who makes games and apps in the South East of England.
 
-The site is built like a game. The homepage is a title screen with a reactive starfield and alien ships to shoot. **Play** drops you into a walkable 3D world where every project is a level, and there are data chips to collect.
+The site is built like a game. The homepage is a title screen with a reactive starfield and alien ships to shoot. **Play** drops you into a walkable 3D world with four districts (Games, Web, Apple and Lab), where every project is a level and there are data chips to collect.
 
 ## Pages
 
@@ -57,11 +57,12 @@ With reduced motion turned on in your system settings, the title screen stays st
 | `components/title/`, `lib/title/` | Title screen background and alien ships |
 | `components/world/worldConfig.ts` | **Project data**: levels, descriptions, stacks, links, collectibles. The world and `/dev` both read it |
 | `components/world/` | The 3D world: character, camera, dioramas, level card, HUD |
+| `lib/world/districts.ts` | The map: districts, project plots, and where roads, gates, bots and landmarks go |
 | `lib/world/` | World palette, per-frame game feel state, game state store |
 | `app/(site)/` | `/dev` and `/about`, with their shared nav and footer |
 | `lib/og/`, `assets/fonts/` | Link preview image and its fonts (SIL Open Font Licence, included) |
 
-To add a project, add an entry to `WORLD_NODES` in `worldConfig.ts` and a diorama in `components/world/diorama/`. Array order sets the level numbers.
+To add a project, add an entry to `WORLD_NODES` in `worldConfig.ts` and a diorama in `components/world/diorama/`. Give it a `district` and it takes the next free plot there, with its road and beacon. Each district has six plots. Array order sets the level numbers and the order plots fill up.
 
 ## Running locally
 
