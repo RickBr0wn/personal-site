@@ -36,6 +36,10 @@ export type ProjectNodeData = {
   /** Longer write-up for the projects page. Nodes without one are world-only (hubs). */
   description?: string
   year?: string
+  /** Shown where the link would go, for a project nobody can visit yet, e.g. "In development". */
+  status?: string
+  /** A real screenshot, 16:10. */
+  image?: { src: string; alt: string }
 }
 
 // Order sets level numbers: games first, matching the projects page's sections. It also
@@ -68,6 +72,38 @@ const PROJECTS: Omit<ProjectNodeData, 'plot' | 'position'>[] = [
     github: 'https://github.com/RickBr0wn/nurchi',
     district: 'games',
     color: '#b06080',
+  },
+  {
+    id: 'tidy-up',
+    description: 'A cosy, ad-free object sorting puzzle for Android. Each basket names something, and you hunt through a cluttered room to find six of it. Five rooms so far, with 216 objects in each.',
+    year: '2026',
+    kind: 'Game',
+    stack: ['Unity', 'C#', 'Android'],
+    publicSource: false,
+    status: 'In development',
+    image: { src: '/projects/tidy-up.webp', alt: 'A kitchen floor in Tidy Up, covered in fruit, bread, pans and a toaster' },
+    label: 'Tidy Up',
+    oneliner: 'A cosy sorting puzzle. Hunt through a cluttered room and put everything in its place.',
+    live: 'https://github.com/RickBr0wn/tidy-up',
+    github: 'https://github.com/RickBr0wn/tidy-up',
+    district: 'games',
+    color: '#7a9a6a',
+  },
+  {
+    id: 'cardboard-contraptions',
+    description: 'A game for ages 4 to 8 on iPad and iPhone. Build a car from cardboard parts, watch it drive itself down a physics track, then unfold it into a robot made from the same parts.',
+    year: '2026',
+    kind: 'Game',
+    stack: ['Swift', 'SwiftUI', 'SpriteKit'],
+    publicSource: false,
+    status: 'In development',
+    image: { src: '/projects/cardboard-contraptions.webp', alt: 'A red cardboard car with a crane, a rocket and monster wheels driving over felt hills' },
+    label: 'Cardboard Contraptions',
+    oneliner: 'Build a cardboard car, watch it drive itself, then unfold it into a robot.',
+    live: 'https://github.com/RickBr0wn/cardboard-contraptions',
+    github: 'https://github.com/RickBr0wn/cardboard-contraptions',
+    district: 'games',
+    color: '#c8402e',
   },
   {
     id: 'hackshell',

@@ -62,7 +62,7 @@ With reduced motion turned on in your system settings, the title screen stays st
 | `app/(site)/` | `/dev` and `/about`, with their shared nav and footer |
 | `lib/og/`, `assets/fonts/` | Link preview image and its fonts (SIL Open Font Licence, included) |
 
-To add a project, add an entry to `WORLD_NODES` in `worldConfig.ts` and a diorama in `components/world/diorama/`. Give it a `district` and it takes the next free plot there, with its road and beacon. Each district has six plots. Array order sets the level numbers and the order plots fill up.
+To add a project, add an entry to `WORLD_NODES` in `worldConfig.ts` and a diorama in `components/world/diorama/`. Give it a `district` and it takes the next free plot there, with its road and beacon. Each district has six plots. For something not released yet, set `status` (such as "In development") and add a 16:10 screenshot to `public/projects/` as its `image`. Array order sets the level numbers and the order plots fill up.
 
 ## Running locally
 

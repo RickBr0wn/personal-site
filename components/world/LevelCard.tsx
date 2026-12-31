@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Image from 'next/image'
 import { WORLD_NODES, levelNumber, projectLinks } from './worldConfig'
 import { useGame } from '@/lib/world/gameState'
 
@@ -41,6 +42,8 @@ export default function LevelCard() {
   if (!open || !node) return null
 
   const level = levelNumber(node.id)
+  // A long word at full size would break in half on the desktop card.
+  const longestWord = Math.max(...node.label.split(' ').map(word => word.length))
   const { primaryLabel, sourceLabel } = projectLinks(node)
 
   return (
@@ -49,12 +52,28 @@ export default function LevelCard() {
       aria-live="polite"
       aria-label={`Level ${level}: ${node.label}`}
       onPointerDown={e => e.stopPropagation()}
-      className="level-card fixed z-40 inset-x-0 bottom-0 md:inset-x-auto md:right-0 md:top-0 md:w-[440px] bg-ink/92 backdrop-blur-md border-t-4 md:border-t-0 md:border-l-4 border-volt text-bone px-6 pt-6 pb-8 md:p-12 flex flex-col md:justify-center"
+      className="level-card fixed z-40 inset-x-0 bottom-0 md:inset-x-auto md:right-0 md:top-0 md:w-[440px] bg-ink/92 backdrop-blur-md border-t-4 md:border-t-0 md:border-l-4 border-volt text-bone px-6 pt-6 pb-8 md:p-12 md:pt-20 flex flex-col md:justify-center"
     >
+      {node.image && (
+        <Image
+          src={node.image.src}
+          alt={node.image.alt}
+          width={880}
+          height={550}
+          sizes="(min-width: 768px) 340px, 100vw"
+          // Wider crop on phones, where the card shares the screen with the world. Very short
+          // screens skip the picture, so the text and links always fit.
+          className="mb-5 md:mb-8 w-full aspect-[5/2] md:aspect-[8/5] object-cover border border-bone/15 [@media(max-height:700px)]:hidden"
+        />
+      )}
       <p className="font-mono text-[11px] tracking-[0.3em] uppercase text-volt">
         Level {level} · {node.kind}
       </p>
-      <h2 className="mt-3 font-display uppercase leading-[0.9] text-[clamp(2.75rem,9vw,5rem)] break-words">
+      <h2
+        className={`mt-3 font-display uppercase leading-[0.9] break-words ${
+          longestWord > 9 ? 'text-[clamp(2.75rem,9vw,3.5rem)]' : 'text-[clamp(2.75rem,9vw,5rem)]'
+        }`}
+      >
         {node.label}
       </h2>
       <p className="mt-4 md:mt-6 font-mono text-sm leading-relaxed text-bone/70">{node.oneliner}</p>
@@ -82,7 +101,7 @@ export default function LevelCard() {
           </a>
         ) : (
           <p className="flex-1 font-mono text-xs tracking-[0.2em] uppercase text-bone/50 border border-bone/15 px-4 py-3 text-center">
-            Private repo
+            {node.status ?? 'Private repo'}
           </p>
         )}
         {sourceUrl && (

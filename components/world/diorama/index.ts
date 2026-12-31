@@ -9,6 +9,8 @@ import Greenhouse from './Greenhouse'
 import PetPen from './PetPen'
 import PotteryStudio from './PotteryStudio'
 import CoffeeCart from './CoffeeCart'
+import MessyRoom from './MessyRoom'
+import CardboardCar from './CardboardCar'
 import WorkshopShed from './WorkshopShed'
 
 export interface DioramaComponentProps {
@@ -25,5 +27,7 @@ export const DIORAMAS: Record<string, ComponentType<DioramaComponentProps>> = {
   nurchi: PetPen,
   claynote: PotteryStudio,
   perkolate: CoffeeCart,
+  'tidy-up': MessyRoom,
+  'cardboard-contraptions': CardboardCar,
   'open-source': WorkshopShed,
 }
