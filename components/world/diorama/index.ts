@@ -11,6 +11,8 @@ import PotteryStudio from './PotteryStudio'
 import CoffeeCart from './CoffeeCart'
 import MessyRoom from './MessyRoom'
 import CardboardCar from './CardboardCar'
+import HomeComputer from './HomeComputer'
+import BarbellRack from './BarbellRack'
 import WorkshopShed from './WorkshopShed'
 
 export interface DioramaComponentProps {
@@ -29,5 +31,7 @@ export const DIORAMAS: Record<string, ComponentType<DioramaComponentProps>> = {
   perkolate: CoffeeCart,
   'tidy-up': MessyRoom,
   'cardboard-contraptions': CardboardCar,
+  'c64-reference': HomeComputer,
+  forge: BarbellRack,
   'open-source': WorkshopShed,
 }
