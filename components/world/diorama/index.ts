@@ -15,6 +15,7 @@ import HomeComputer from './HomeComputer'
 import BarbellRack from './BarbellRack'
 import TerminalWall from './TerminalWall'
 import CafeTable from './CafeTable'
+import ApprovalGate from './ApprovalGate'
 import WorkshopShed from './WorkshopShed'
 
 export interface DioramaComponentProps {
@@ -37,5 +38,6 @@ export const DIORAMAS: Record<string, ComponentType<DioramaComponentProps>> = {
   forge: BarbellRack,
   devtop: TerminalWall,
   fluente: CafeTable,
+  'idiom-studio': ApprovalGate,
   'open-source': WorkshopShed,
 }
