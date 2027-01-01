@@ -29,6 +29,7 @@ import Fireflies from './Fireflies'
 import PatrolBots from './PatrolBots'
 import { DIORAMAS } from './diorama'
 import { WORLD } from '@/lib/world/palette'
+import { useWorldMode } from '@/context/WorldModeContext'
 
 const keyMap = [
   { name: 'forward', keys: ['ArrowUp', 'KeyW'] },
@@ -42,6 +43,7 @@ const keyMap = [
 const CRY_COOLDOWN_MS = 5000
 
 export default function WorldCanvas() {
+  const { motionReduced } = useWorldMode()
   const characterRef = useRef<Group>(null)
   const walkTarget = useRef<THREE.Vector3 | null>(null)
   const dashRequest = useRef(false)
@@ -157,7 +159,7 @@ export default function WorldCanvas() {
         <Monument />
         <Finale />
         <Character characterRef={characterRef} walkTarget={walkTarget} dashRequest={dashRequest} />
-        <CameraRig characterRef={characterRef} />
+        <CameraRig characterRef={characterRef} calm={motionReduced} />
         <PatrolBots characterRef={characterRef} onCaught={handleCaught} onSpotted={handleSpotted} />
         <Dust />
         {WORLD_NODES.map(node => {

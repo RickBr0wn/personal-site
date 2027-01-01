@@ -32,7 +32,8 @@ export function WorldModeProvider({ children }: { children: ReactNode }) {
   )
 
   // Restore the saved mode once, after hydration: reading storage during render would make
-  // the server and client HTML differ.
+  // the server and client HTML differ. With reduced motion the site always opens on the still
+  // title screen, so the world only starts when it's asked for.
   useEffect(() => {
     if (window.matchMedia(REDUCED_MOTION).matches) return
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off sync from storage after hydration
@@ -41,13 +42,12 @@ export function WorldModeProvider({ children }: { children: ReactNode }) {
 
   // Stable between renders, so consumers can list it as a dependency.
   const toggle = useCallback(() => {
-    if (motionReduced) return
     setIs3D(prev => {
       const next = !prev
       localStorage.setItem('rick-world-mode', next ? '3d' : 'flat')
       return next
     })
-  }, [motionReduced])
+  }, [])
 
   return (
     <WorldModeContext.Provider value={{ is3D, toggle, motionReduced }}>

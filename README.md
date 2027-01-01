@@ -38,7 +38,7 @@ Link previews (`/opengraph-image`, `/twitter-image`) are generated at build time
 | `E` / `R` | Open the project / its source, while a card is open |
 | `Esc` | Close the level card |
 
-With reduced motion turned on in your system settings, the title screen stays still and the 3D world is skipped.
+With reduced motion turned on in your system settings, the title screen stays still and the 3D world uses a calmer camera: no shake, zoom or look-ahead.
 
 ## Stack
 
