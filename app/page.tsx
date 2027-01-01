@@ -70,7 +70,7 @@ export default function Home() {
   // Memoised so the menu's key listener below isn't torn down and re-added on every render.
   const items: MenuItem[] = useMemo(
     () => [
-      ...(motionReduced ? [] : [{ label: 'Play 3D', hint: 'Walk the world', action: () => navigate('/', { world: true }) }]),
+      { label: 'Play 3D', hint: 'Walk the world', action: () => navigate('/', { world: true }) },
       ...(arcadePanel ? [] : [{ label: 'Play 2D', hint: 'Arcade', action: () => navigate('/arcade') }]),
       { label: 'Projects', hint: 'Level select', action: () => navigate('/dev') },
       { label: 'About', hint: 'Player profile', action: () => navigate('/about') },
@@ -80,7 +80,7 @@ export default function Home() {
         action: () => window.open('https://github.com/RickBr0wn', '_blank', 'noopener,noreferrer'),
       },
     ],
-    [motionReduced, arcadePanel, navigate],
+    [arcadePanel, navigate],
   )
   // The menu can shrink when the window widens past the panel breakpoint.
   const current = Math.min(selected, items.length - 1)

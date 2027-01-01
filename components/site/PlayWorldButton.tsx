@@ -1,18 +1,14 @@
 'use client'
 
 import { usePageWipe } from '@/components/site/PageWipe'
-import { useWorldMode } from '@/context/WorldModeContext'
 
 interface PlayWorldButtonProps {
   compact?: boolean
 }
 
-/** Drops the visitor straight into the 3D world from any page. Hidden with reduced motion, like the title menu. */
+/** Drops the visitor straight into the 3D world from any page. */
 export default function PlayWorldButton({ compact = false }: PlayWorldButtonProps) {
   const navigate = usePageWipe()
-  const { motionReduced } = useWorldMode()
-
-  if (motionReduced) return null
 
   const play = () => {
     navigate('/', { world: true })
